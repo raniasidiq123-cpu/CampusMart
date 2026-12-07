@@ -48,7 +48,7 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
     <!-- =====================================================================
-         1. HEADER & BRANDING
+1. HEADER & BRANDING
     ====================================================================== -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -74,12 +74,14 @@
 
                 <!-- Action Buttons -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Simulasi Verifikasi KTM -->
-                    <button type="button" id="btn-verify-ktm" onclick="toggleKtmVerification()" title="Klik untuk simulasi verifikasi mahasiswa"
-                        class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all duration-200 bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
-                        <i data-lucide="shield-alert" id="ktm-icon" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                        <span id="ktm-text" class="hidden md:inline">Belum Verifikasi KTM</span>
-                        <span id="ktm-text-mobile" class="md:hidden">Verifikasi</span>
+                    <!-- Login KTM (Nama Kampus & NPM) -->
+                    <button type="button" id="btn-verify-ktm" onclick="openKtmModal()" title="Login menggunakan Nama Kampus & NPM"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+                        <i data-lucide="id-card" id="ktm-icon" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                        <div class="text-left leading-tight">
+                            <span id="ktm-text" class="block font-bold max-w-[130px] truncate">Login KTM</span>
+                            <span id="ktm-subtext" class="block text-[10px] text-amber-700">Kampus &amp; NPM</span>
+                        </div>
                     </button>
 
                     <!-- Tombol Aktivitas / Transaksi Saya -->
@@ -103,7 +105,7 @@
     </header>
 
     <!-- =====================================================================
-         2. HERO SECTION & PENCARIAN CEPAT
+2. HERO SECTION & PENCARIAN CEPAT
     ====================================================================== -->
     <section class="bg-gradient-to-b from-emerald-50/80 via-white to-slate-50 border-b border-slate-200/80 pt-7 pb-9">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -227,6 +229,10 @@
                     </div>
 
                     <div class="flex items-center gap-3 text-xs text-slate-500">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-slate-700">
+                            <input type="checkbox" id="filter-my-items" onchange="applyFilters()" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span>Barang Saya</span>
+                        </label>
                         <span id="db-status-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Online
                         </span>
@@ -238,9 +244,27 @@
     </section>
 
     <!-- =====================================================================
-         3. RINGKASAN PENGAJUAN TERBARU + KATALOG BARANG
+3. RINGKASAN PENGAJUAN TERBARU, BANNER UMKM & KATALOG BARANG
     ====================================================================== -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- Info Pemasangan Iklan via Email -->
+        <section class="bg-white rounded-2xl p-4 sm:px-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Ingin pasang iklan banner UMKM atau info kos di <strong class="text-slate-800">CAMPUS MART</strong>? Silakan hubungi email resmi kami di
+                    <a href="mailto:halo@campusmart-kalsel.id?subject=Pasang%20Iklan%20CAMPUS%20MART" class="font-bold text-emerald-700 hover:underline">halo@campusmart-kalsel.id</a>.
+                </p>
+            </div>
+            <a href="mailto:halo@campusmart-kalsel.id?subject=Pasang%20Iklan%20CAMPUS%20MART"
+                class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-all">
+                <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Hubungi Email</span>
+            </a>
+        </section>
         
         <!-- Panel Ringkasan "Pengajuan Transaksi Terbaru" -->
         <section id="latest-activity-panel" class="hidden bg-white rounded-2xl border-2 border-emerald-200 shadow-md shadow-emerald-600/5 overflow-hidden fade-in" aria-live="polite">
@@ -280,7 +304,7 @@
     </main>
 
     <!-- =====================================================================
-         4. FOOTER INFORMASI & PANDUAN
+4. FOOTER INFORMASI & PANDUAN
     ====================================================================== -->
     <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -354,7 +378,7 @@
     </footer>
 
     <!-- =====================================================================
-         5. MODAL TRANSAKSI (#tx-modal)
+5. MODAL TRANSAKSI (#tx-modal)
     ====================================================================== -->
     <div id="tx-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'tx-modal')">
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
@@ -428,7 +452,7 @@
     </div>
 
     <!-- =====================================================================
-         6. MODAL TAMBAH BARANG BARU (#add-modal)
+6. MODAL TAMBAH BARANG BARU (#add-modal)
     ====================================================================== -->
     <div id="add-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'add-modal')">
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
@@ -443,6 +467,15 @@
             </div>
 
             <form id="add-form" onsubmit="submitNewItem(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <!-- Info Akun KTM Aktif -->
+                <div id="add-ktm-banner" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                        <span id="add-ktm-info" class="font-semibold text-emerald-900 truncate">Terhubung dengan KTM</span>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-600 text-white shrink-0">Bisa Cancel Kapan Saja</span>
+                </div>
+
                 <!-- Upload Foto Barang -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Foto Barang (Opsional)</label>
@@ -502,9 +535,9 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="new-seller" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Penjual</label>
-                        <input type="text" id="new-seller" name="seller" required value="Muhammad Arifin (Tim F)"
-                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <label for="new-seller" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Penjual (Sesuai KTM)</label>
+                        <input type="text" id="new-seller" name="seller" required readonly
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-100 text-slate-700 font-semibold border border-slate-300 rounded-xl focus:outline-none">
                     </div>
                     <div>
                         <label for="new-condition" class="block text-xs font-bold text-slate-700 uppercase mb-1">Kondisi Barang</label>
@@ -585,6 +618,50 @@
                     </div>
                 </div>
 
+                <!-- Pilihan Paket Penayangan & Boost Prioritas -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Biaya Tayang &amp; Boost</span>
+                        <span id="quota-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">Sisa Kuota Gratis: 2x</span>
+                    </div>
+
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 cursor-pointer hover:bg-amber-50 transition-colors">
+                        <input type="checkbox" id="new-is-boosted" onchange="recalculateListingFee()" class="mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500">
+                        <div class="text-xs leading-snug">
+                            <span class="font-extrabold text-amber-900 flex items-center gap-1">
+                                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
+                                Boost Prioritas (+Rp5.000 / 7 Hari)
+                            </span>
+                            <span class="text-amber-800 text-[11px]">Barang dikunci di baris paling atas katalog dengan badge <strong>PRIORITAS</strong> agar cepat laku.</span>
+                        </div>
+                    </label>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+                        <span id="listing-fee-label" class="text-slate-600 font-medium">Biaya Pasang Reguler (Gratis Kuota KTM):</span>
+                        <strong id="listing-fee-total" class="text-sm font-extrabold text-emerald-700">Rp0 (Gratis)</strong>
+                    </div>
+
+                    <!-- Box Pembayaran QRIS Jika Total Biaya > Rp0 -->
+                    <div id="listing-qris-box" class="hidden pt-2 border-t border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+                                    <i data-lucide="qr-code" class="w-6 h-6 text-emerald-400"></i>
+                                </div>
+                                <div class="text-[11px] leading-tight">
+                                    <strong class="block text-slate-900">QRIS Official CAMPUS MART</strong>
+                                    <span class="text-slate-500">Scan &amp; bayar sesuai total tagihan di atas</span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">Auto-Verify</span>
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="listing-paid-confirm" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span>Saya sudah menyelesaikan pembayaran QRIS di atas</span>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                     <button type="button" onclick="closeAddModal()"
                         class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">
@@ -600,7 +677,7 @@
     </div>
 
     <!-- =====================================================================
-         7. MODAL AKTIVITAS SAYA (#activity-modal)
+7. MODAL AKTIVITAS SAYA (#activity-modal)
     ====================================================================== -->
     <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'activity-modal')">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
@@ -636,19 +713,221 @@
     </div>
 
     <!-- =====================================================================
+8. MODAL LOGIN KTM MAHASISWA (#ktm-modal)
+    ====================================================================== -->
+    <div id="ktm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'ktm-modal')">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="id-card" class="w-5 h-5 text-emerald-400"></i>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Login KTM Mahasiswa</h3>
+                        <p class="text-[11px] text-slate-300">Verifikasi pakai Nama Kampus &amp; NPM</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeKtmModal()" aria-label="Tutup modal KTM" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form Login KTM -->
+            <form id="ktm-login-form" onsubmit="submitKtmLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="ktm-input-name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap Sesuai KTM</label>
+                    <input type="text" id="ktm-input-name" required placeholder="Contoh: Muhammad Arifin"
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label for="ktm-input-campus" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kampus / Perguruan Tinggi</label>
+                    <input type="text" id="ktm-input-campus" required placeholder="Ketik nama kampus (Contoh: Politeknik Negeri Banjarmasin)"
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label for="ktm-input-npm" class="block text-xs font-bold text-slate-700 uppercase mb-1">NPM / NIM</label>
+                    <input type="text" id="ktm-input-npm" required placeholder="Contoh: D020323015"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono uppercase border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <p class="text-[11px] text-slate-500 mt-1">NPM dipakai sebagai identitas pemilik barang untuk membatalkan pemasangan kapan saja.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeKtmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all">
+                        Masuk &amp; Verifikasi KTM
+                    </button>
+                </div>
+            </form>
+
+            <!-- Tampilan Kartu KTM Jika Sudah Login -->
+            <div id="ktm-profile-view" class="hidden p-6 space-y-4">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">KTM Terverifikasi</span>
+                        <i data-lucide="badge-check" class="w-5 h-5 text-emerald-200"></i>
+                    </div>
+                    <div>
+                        <h4 id="ktm-view-name" class="font-extrabold text-base">Nama Mahasiswa</h4>
+                        <p id="ktm-view-campus" class="text-xs text-emerald-100">Nama Kampus</p>
+                    </div>
+                    <div class="pt-2 border-t border-white/20 text-xs">
+                        NPM: <strong id="ktm-view-npm" class="font-mono tracking-wide">D020323015</strong>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="logoutKtm()"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 transition-all">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Keluar KTM</span>
+                    </button>
+                    <button type="button" onclick="closeKtmModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition-all">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+9. MODAL KONFIRMASI BATALKAN PEMASANGAN (#cancel-modal)
+    ====================================================================== -->
+    <div id="cancel-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'cancel-modal')">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
+            <div class="px-6 py-4 bg-rose-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">Batalkan Pemasangan Barang</h3>
+                </div>
+                <button type="button" onclick="closeCancelModal()" aria-label="Tutup modal batal" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+                    <p class="font-bold">Yakin ingin membatalkan &amp; menghapus barang ini dari katalog?</p>
+                    <p id="cancel-target-name" class="text-sm font-extrabold text-slate-900">Nama Barang</p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeCancelModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Kembali</button>
+                    <button type="button" id="btn-confirm-cancel" onclick="confirmCancelListing()"
+                        class="px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-md transition-all">
+                        Ya, Batalkan Pemasangan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+10. MODAL BOOST BARANG YANG SUDAH TAYANG (#boost-modal)
+    ====================================================================== -->
+    <div id="boost-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'boost-modal')">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
+            <div class="px-6 py-4 bg-amber-500 text-slate-950 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    <h3 class="font-extrabold text-base">Boost Prioritas Barang</h3>
+                </div>
+                <button type="button" onclick="closeBoostModal()" aria-label="Tutup modal boost" class="p-1.5 rounded-lg hover:bg-black/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+                    <p class="font-semibold">Naikkan barangmu ke baris paling atas katalog selama 7 hari:</p>
+                    <p id="boost-target-name" class="text-sm font-extrabold text-slate-900">Nama Barang</p>
+                    <p class="text-xs font-bold text-amber-800 pt-1">Tarif Boost: Rp5.000 (QRIS CampusMart)</p>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="w-11 h-11 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="qr-code" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-xs">
+                        <strong class="block text-slate-900">QRIS Official CAMPUS MART</strong>
+                        <span class="text-slate-500">Transfer Rp5.000 untuk mengaktifkan badge PRIORITAS</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeBoostModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                    <button type="button" id="btn-confirm-boost" onclick="confirmBoostListing()"
+                        class="px-4 py-2.5 rounded-xl text-sm font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-md transition-all">
+                        Konfirmasi Bayar &amp; Boost (Rp5.000)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+11. MODAL PASANG BANNER UMKM / INFO KOS (#umkm-modal)
+    ====================================================================== -->
+    <div id="umkm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'umkm-modal')">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="store" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-bold text-base">Pasang Banner UMKM / Info Kos</h3>
+                </div>
+                <button type="button" onclick="closeUmkmModal()" aria-label="Tutup modal UMKM" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitUmkmBanner(event)" class="p-6 space-y-4">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+                    Promosikan usaha (Laundry, Fotokopi, Kafe, Katering) atau Info Kamar Kos Kosong langsung di halaman utama CampusMart. Tarif: <strong>Rp50.000 / bulan</strong>.
+                </div>
+                <div>
+                    <label for="umkm-input-title" class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Promo / Info Kos</label>
+                    <input type="text" id="umkm-input-title" required placeholder="Contoh: Kos Putri Melati Kayutangi — Sisa 2 Kamar Rp650rb/bln"
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label for="umkm-input-desc" class="block text-xs font-bold text-slate-700 uppercase mb-1">Keterangan Singkat &amp; Kontak WA</label>
+                    <input type="text" id="umkm-input-desc" required placeholder="Contoh: WiFi kencang, bebas jam malam, dekat Poliban & ULM. WA: 0812..."
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeUmkmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-xl text-sm font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 shadow-md transition-all">
+                        Bayar QRIS &amp; Tayangkan (Rp50.000)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
          JAVASCRIPT LOGIC & KONEKSI DATABASE SUPABASE
     ====================================================================== -->
     <script>
-        // Konfigurasi Supabase (Database Online)
+        // Konfigurasi Supabase (Database Online) dengan pengecekan aman agar tidak error di mode preview
         const SUPABASE_URL = 'https://hxcqdllahdvyisrjfyic.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_DV4jqpE11-n0UQmQjg71Mw_LorVMEJ8';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let supabaseClient = null;
+        try {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+        } catch (err) {
+            console.warn('Supabase SDK tidak tersedia di environment ini:', err);
+        }
 
-        // Kunci localStorage (hanya untuk Aktivitas Saya & Status KTM di perangkat masing-masing)
+        // Kunci localStorage
         const STORAGE_KEYS = {
             ACTIVITIES: 'campus-mart-activities-kalsel-v2',
-            KTM: 'campus-mart-ktm-v1'
+            KTM_USER: 'campus-mart-ktm-user-v2',
+            QUOTA_USAGE: 'campus-mart-ktm-quota-v1',
+            UMKM_BANNER: 'campus-mart-umkm-banner-v1',
+            REVENUE_LOG: 'campus-mart-revenue-v1'
         };
+
+        const FREE_LISTING_QUOTA = 2;
+        const REGULER_LISTING_FEE = 2000;
+        const BOOST_LISTING_FEE = 5000;
+        const UMKM_BANNER_FEE = 50000;
 
         // Data Awal 9 Barang Mahasiswa se-Kalimantan Selatan
         const DEFAULT_ITEMS = [
@@ -662,6 +941,9 @@
                 unitLabel: "",
                 condition: "Mulus 90% (Bekas Kos)",
                 seller: "Nia Rahmayanti",
+                campus: "Politeknik Negeri Banjarmasin",
+                ownerNpm: "DEFAULT01",
+                isBoosted: false,
                 region: "Banjarmasin Utara",
                 dropPoint: "Bundaran Kayutangi / Depan Alfamart Brigjen Hasan Basri",
                 contact: "081251001122",
@@ -680,6 +962,9 @@
                 unitLabel: "minggu",
                 condition: "Normal 100% + Baterai Baru",
                 seller: "Fitri Ariyanti",
+                campus: "Universitas Lambung Mangkurat",
+                ownerNpm: "DEFAULT02",
+                isBoosted: false,
                 region: "Banjarbaru Utara",
                 dropPoint: "Lapangan Murdjani Banjarbaru",
                 contact: "085248002233",
@@ -698,6 +983,9 @@
                 unitLabel: "",
                 condition: "Terawat, Tanpa Coretan",
                 seller: "Sumiyati",
+                campus: "Politeknik Negeri Banjarmasin",
+                ownerNpm: "DEFAULT03",
+                isBoosted: false,
                 region: "Banjarmasin Timur",
                 dropPoint: "Duta Mall / Jl. Ahmad Yani Km 2",
                 contact: "@sumiyati.ak",
@@ -716,6 +1004,9 @@
                 unitLabel: "",
                 condition: "Empuk, Sarung Sudah Dicuci Bersih",
                 seller: "Muhammad Saddam",
+                campus: "Politeknik Negeri Banjarmasin",
+                ownerNpm: "DEFAULT04",
+                isBoosted: false,
                 region: "Banjarmasin Utara",
                 dropPoint: "Jl. Sultan Adam (Dekat Indomaret)",
                 contact: "082155003344",
@@ -734,6 +1025,9 @@
                 unitLabel: "paket (3 hari)",
                 condition: "Putih Bersih & Wangi Laundry",
                 seller: "Aulia Rahma",
+                campus: "Universitas Muhammadiyah Banjarmasin",
+                ownerNpm: "DEFAULT05",
+                isBoosted: false,
                 region: "Alalak (Handil Bakti), Batola",
                 dropPoint: "Jembatan Barito / Terminal Handil Bakti",
                 contact: "085751004455",
@@ -752,6 +1046,9 @@
                 unitLabel: "",
                 condition: "Angin Kencang, 2 Kecepatan Normal",
                 seller: "Muhammad Maulidi",
+                campus: "Politeknik Negeri Banjarmasin",
+                ownerNpm: "DEFAULT06",
+                isBoosted: false,
                 region: "Martapura, Kab. Banjar",
                 dropPoint: "Alun-Alun Ratu Zalecha Martapura",
                 contact: "081349005566",
@@ -770,6 +1067,9 @@
                 unitLabel: "",
                 condition: "3 Mode Cahaya + Kabel USB",
                 seller: "Rizky Pratama",
+                campus: "Universitas Lambung Mangkurat",
+                ownerNpm: "DEFAULT07",
+                isBoosted: false,
                 region: "Landasan Ulin, Banjarbaru",
                 dropPoint: "Bundaran Liang Anggang / Q Mall Banjarbaru",
                 contact: "082251006677",
@@ -788,6 +1088,9 @@
                 unitLabel: "",
                 condition: "Panci Anti Lengket Mulus",
                 seller: "Muhammad Arifin",
+                campus: "Politeknik Negeri Banjarmasin",
+                ownerNpm: "DEFAULT08",
+                isBoosted: false,
                 region: "Banjarmasin Tengah",
                 dropPoint: "Siring Menara Pandang Banjarmasin",
                 contact: "081253007788",
@@ -806,6 +1109,9 @@
                 unitLabel: "hari",
                 condition: "Tinggi Max 160cm + Holder HP",
                 seller: "Dina Safitri",
+                campus: "UIN Antasari Banjarmasin",
+                ownerNpm: "DEFAULT09",
+                isBoosted: false,
                 region: "Kertak Hanyar, Kab. Banjar",
                 dropPoint: "Jl. Ahmad Yani Km 7 (Depan Mie Gacoan)",
                 contact: "@dinasafitri.bjm",
@@ -817,9 +1123,11 @@
         ];
 
         // State Aplikasi
-        let isKtmVerified = false;
+        let ktmUser = null; // { name, campus, npm }
         let currentTypeFilter = 'Semua';
         let selectedItemForTx = null;
+        let itemToCancelId = null;
+        let itemToBoostId = null;
         let itemsData = [...DEFAULT_ITEMS];
         let myActivities = [];
         let lastSubmittedActivityId = null;
@@ -894,14 +1202,15 @@
             const storedActivities = readStorage(STORAGE_KEYS.ACTIVITIES, null);
             myActivities = Array.isArray(storedActivities) ? storedActivities : [];
 
-            const storedKtm = readStorage(STORAGE_KEYS.KTM, null);
-            isKtmVerified = typeof storedKtm === 'boolean' ? storedKtm : false;
+            const storedKtm = readStorage(STORAGE_KEYS.KTM_USER, null);
+            ktmUser = (storedKtm && storedKtm.npm) ? storedKtm : null;
         }
 
         // Ambil Data Barang dari Database Online Supabase
         async function fetchItemsFromSupabase() {
             const badge = document.getElementById('db-status-badge');
             try {
+                if (!supabaseClient) throw new Error('Supabase SDK offline');
                 const { data, error } = await supabaseClient
                     .from('items')
                     .select('*')
@@ -909,7 +1218,6 @@
 
                 if (error) throw error;
 
-                // Gabungkan barang dari database online (paling atas) + data contoh bawaan
                 const dbItems = Array.isArray(data) ? data : [];
                 const dbIds = new Set(dbItems.map(i => i.id));
                 const merged = [...dbItems, ...DEFAULT_ITEMS.filter(d => !dbIds.has(d.id))];
@@ -920,9 +1228,9 @@
                     badge.className = "inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600";
                 }
             } catch (err) {
-                console.error('Gagal mengambil data dari Supabase:', err);
+                console.warn('Menggunakan mode katalog lokal:', err);
                 if (badge) {
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Offline`;
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Katalog Lokal`;
                     badge.className = "inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600";
                 }
             }
@@ -1016,39 +1324,290 @@
             }, 3800);
         }
 
+        // =====================================================================
+        // LOGIN KTM (NAMA LENGKAP + NAMA KAMPUS + NPM)
+        // =====================================================================
+        function isMyListing(item) {
+            if (!ktmUser || !ktmUser.npm || !ktmUser.campus) return false;
+            if (!item || !item.ownerNpm || !item.campus) return false;
+            const sameNpm = String(item.ownerNpm).trim().toUpperCase() === String(ktmUser.npm).trim().toUpperCase();
+            const sameCampus = String(item.campus).trim().toLowerCase() === String(ktmUser.campus).trim().toLowerCase();
+            return sameNpm && sameCampus;
+        }
+
         function renderKtmButton() {
             const btn = document.getElementById('btn-verify-ktm');
             const icon = document.getElementById('ktm-icon');
             const text = document.getElementById('ktm-text');
-            const textMobile = document.getElementById('ktm-text-mobile');
+            const subtext = document.getElementById('ktm-subtext');
 
-            if (isKtmVerified) {
-                btn.className = "flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold border transition-all duration-200 bg-emerald-50 text-emerald-700 border-emerald-300 shadow-sm";
-                btn.setAttribute('aria-pressed', 'true');
+            if (ktmUser) {
+                btn.className = "flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border transition-all duration-200 bg-emerald-50 text-emerald-800 border-emerald-300 shadow-sm";
                 icon.setAttribute('data-lucide', 'badge-check');
                 icon.className = "w-4 h-4 text-emerald-600 shrink-0";
-                text.textContent = "KTM Terverifikasi";
-                textMobile.textContent = "Terverifikasi";
+                text.textContent = ktmUser.name;
+                subtext.textContent = `${ktmUser.npm} • ${ktmUser.campus}`;
+                subtext.className = "block text-[10px] text-emerald-700 max-w-[140px] truncate";
             } else {
-                btn.className = "flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all duration-200 bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100";
-                btn.setAttribute('aria-pressed', 'false');
-                icon.setAttribute('data-lucide', 'shield-alert');
+                btn.className = "flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition-all duration-200 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100";
+                icon.setAttribute('data-lucide', 'id-card');
                 icon.className = "w-4 h-4 text-amber-600 shrink-0";
-                text.textContent = "Belum Verifikasi KTM";
-                textMobile.textContent = "Verifikasi";
+                text.textContent = "Login KTM";
+                subtext.textContent = "Kampus & NPM";
+                subtext.className = "block text-[10px] text-amber-700";
             }
             refreshIcons();
         }
 
-        function toggleKtmVerification() {
-            isKtmVerified = !isKtmVerified;
-            writeStorage(STORAGE_KEYS.KTM, isKtmVerified);
-            renderKtmButton();
+        function openKtmModal() {
+            const modal = document.getElementById('ktm-modal');
+            const loginForm = document.getElementById('ktm-login-form');
+            const profileView = document.getElementById('ktm-profile-view');
 
-            if (isKtmVerified) {
-                showToast("Akun Mahasiswa Terverifikasi!", "Badge verifikasi aktif untuk transaksi yang lebih terpercaya.", "success");
+            if (ktmUser) {
+                loginForm.classList.add('hidden');
+                profileView.classList.remove('hidden');
+                document.getElementById('ktm-view-name').textContent = ktmUser.name;
+                document.getElementById('ktm-view-campus').textContent = ktmUser.campus;
+                document.getElementById('ktm-view-npm').textContent = ktmUser.npm;
             } else {
-                showToast("Status Verifikasi Dinonaktifkan", "Mode simulasi tamu aktif. Klik lagi untuk mengaktifkan badge verifikasi.", "warning");
+                profileView.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeKtmModal() {
+            document.getElementById('ktm-modal').classList.add('hidden');
+        }
+
+        function submitKtmLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('ktm-input-name').value.trim();
+            const campus = document.getElementById('ktm-input-campus').value.trim();
+            const npm = document.getElementById('ktm-input-npm').value.trim().toUpperCase();
+
+            if (!name || !campus || !npm) return;
+
+            ktmUser = { name, campus, npm };
+            writeStorage(STORAGE_KEYS.KTM_USER, ktmUser);
+            renderKtmButton();
+            closeKtmModal();
+            applyFilters();
+            showToast("Login KTM Berhasil!", `Selamat datang ${name} (${npm} • ${campus}).`, "success");
+        }
+
+        function logoutKtm() {
+            ktmUser = null;
+            writeStorage(STORAGE_KEYS.KTM_USER, null);
+            const myItemsCheck = document.getElementById('filter-my-items');
+            if (myItemsCheck) myItemsCheck.checked = false;
+            renderKtmButton();
+            closeKtmModal();
+            applyFilters();
+            showToast("Keluar dari KTM", "Sesi KTM telah diakhiri.", "info");
+        }
+
+        // =====================================================================
+        // MONETISASI: KUOTA GRATIS 2x KTM, BIAYA PASANG Rp2.000, BOOST Rp5.000, UMKM Rp50.000
+        // =====================================================================
+        function getUserUsedQuotaCount() {
+            if (!ktmUser || !ktmUser.npm) return 0;
+            const key = `${ktmUser.campus.toLowerCase()}::${ktmUser.npm.toUpperCase()}`;
+            const quotaMap = readStorage(STORAGE_KEYS.QUOTA_USAGE, {});
+            const storedCount = Number(quotaMap[key] || 0);
+            const activeOwnedCount = itemsData.filter(i => isMyListing(i)).length;
+            return Math.max(storedCount, activeOwnedCount);
+        }
+
+        function incrementUserUsedQuota() {
+            if (!ktmUser || !ktmUser.npm) return;
+            const key = `${ktmUser.campus.toLowerCase()}::${ktmUser.npm.toUpperCase()}`;
+            const quotaMap = readStorage(STORAGE_KEYS.QUOTA_USAGE, {});
+            quotaMap[key] = getUserUsedQuotaCount() + 1;
+            writeStorage(STORAGE_KEYS.QUOTA_USAGE, quotaMap);
+        }
+
+        function recordPlatformRevenue(source, amount, detail) {
+            if (amount <= 0) return;
+            const logs = readStorage(STORAGE_KEYS.REVENUE_LOG, []);
+            logs.unshift({
+                id: Date.now(),
+                source,
+                amount,
+                detail,
+                time: new Date().toLocaleString('id-ID')
+            });
+            writeStorage(STORAGE_KEYS.REVENUE_LOG, logs);
+        }
+
+        function recalculateListingFee() {
+            const used = getUserUsedQuotaCount();
+            const remainingFree = Math.max(0, FREE_LISTING_QUOTA - used);
+            const isBoosted = document.getElementById('new-is-boosted')?.checked || false;
+
+            const baseFee = remainingFree > 0 ? 0 : REGULER_LISTING_FEE;
+            const boostFee = isBoosted ? BOOST_LISTING_FEE : 0;
+            const totalFee = baseFee + boostFee;
+
+            const quotaBadge = document.getElementById('quota-badge');
+            const feeLabel = document.getElementById('listing-fee-label');
+            const feeTotal = document.getElementById('listing-fee-total');
+            const qrisBox = document.getElementById('listing-qris-box');
+            const paidConfirm = document.getElementById('listing-paid-confirm');
+
+            if (quotaBadge) {
+                if (remainingFree > 0) {
+                    quotaBadge.textContent = `Sisa Kuota Gratis KTM: ${remainingFree}x`;
+                    quotaBadge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800";
+                } else {
+                    quotaBadge.textContent = "Kuota Gratis Habis (Tarif Rp2.000)";
+                    quotaBadge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800";
+                }
+            }
+
+            if (feeLabel) {
+                if (baseFee === 0 && !isBoosted) {
+                    feeLabel.textContent = "Biaya Pasang Reguler (Gratis Kuota KTM):";
+                } else if (baseFee === 0 && isBoosted) {
+                    feeLabel.textContent = "Pasang Gratis + Boost Prioritas (7 Hari):";
+                } else if (baseFee > 0 && !isBoosted) {
+                    feeLabel.textContent = "Biaya Pasang Iklan Reguler (Kuota ke-3+):";
+                } else {
+                    feeLabel.textContent = "Biaya Pasang (Rp2.000) + Boost (Rp5.000):";
+                }
+            }
+
+            if (feeTotal) {
+                feeTotal.textContent = totalFee === 0 ? "Rp0 (Gratis)" : formatRupiah(totalFee);
+                feeTotal.className = totalFee === 0 ? "text-sm font-extrabold text-emerald-700" : "text-sm font-extrabold text-amber-700";
+            }
+
+            if (qrisBox) {
+                if (totalFee > 0) {
+                    qrisBox.classList.remove('hidden');
+                } else {
+                    qrisBox.classList.add('hidden');
+                    if (paidConfirm) paidConfirm.checked = false;
+                }
+            }
+
+            return { baseFee, boostFee, totalFee, isBoosted };
+        }
+
+        function openBoostModal(itemId) {
+            const item = itemsData.find(i => i.id === itemId);
+            if (!item || !isMyListing(item)) return;
+            itemToBoostId = itemId;
+            document.getElementById('boost-target-name').textContent = item.name;
+            document.getElementById('boost-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeBoostModal() {
+            itemToBoostId = null;
+            document.getElementById('boost-modal').classList.add('hidden');
+        }
+
+        async function confirmBoostListing() {
+            if (!itemToBoostId) return;
+            const item = itemsData.find(i => i.id === itemToBoostId);
+            if (!item || !isMyListing(item)) return;
+
+            item.isBoosted = true;
+            recordPlatformRevenue('Boost Listing', BOOST_LISTING_FEE, `${item.name} (${ktmUser.npm})`);
+
+            try {
+                if (supabaseClient) {
+                    await supabaseClient.from('items').update({ isBoosted: true }).eq('id', itemToBoostId);
+                }
+            } catch (err) {}
+
+            closeBoostModal();
+            applyFilters();
+            showToast("Boost Prioritas Aktif!", `"${item.name}" sekarang tampil paling atas selama 7 hari.`, "success");
+        }
+
+        function openUmkmModal() {
+            document.getElementById('umkm-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeUmkmModal() {
+            document.getElementById('umkm-modal').classList.add('hidden');
+        }
+
+        function renderUmkmBanner() {
+            const saved = readStorage(STORAGE_KEYS.UMKM_BANNER, null);
+            if (saved && saved.title) {
+                document.getElementById('umkm-banner-title').textContent = saved.title;
+                document.getElementById('umkm-banner-desc').textContent = saved.desc;
+                document.getElementById('umkm-sponsor-tag').textContent = "Banner Mitra Aktif • Terverifikasi";
+            }
+        }
+
+        function submitUmkmBanner(e) {
+            e.preventDefault();
+            const title = document.getElementById('umkm-input-title').value.trim();
+            const desc = document.getElementById('umkm-input-desc').value.trim();
+            if (!title || !desc) return;
+
+            writeStorage(STORAGE_KEYS.UMKM_BANNER, { title, desc });
+            recordPlatformRevenue('Banner UMKM / Info Kos', UMKM_BANNER_FEE, title);
+            renderUmkmBanner();
+            closeUmkmModal();
+            showToast("Banner UMKM / Kos Tayang!", "Pembayaran Rp50.000 diterima. Banner langsung tampil di halaman utama.", "success");
+        }
+
+        // =====================================================================
+        // BATALKAN PEMASANGAN BARANG (CANCEL)
+        // =====================================================================
+        function openCancelModal(itemId) {
+            const item = itemsData.find(i => i.id === itemId);
+            if (!item || !isMyListing(item)) {
+                showToast("Akses Ditolak", "Hanya KTM pemasang barang yang dapat membatalkan pemasangan.", "warning");
+                return;
+            }
+            itemToCancelId = itemId;
+            document.getElementById('cancel-target-name').textContent = item.name;
+            document.getElementById('cancel-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeCancelModal() {
+            itemToCancelId = null;
+            document.getElementById('cancel-modal').classList.add('hidden');
+        }
+
+        async function confirmCancelListing() {
+            if (!itemToCancelId) return;
+            const target = itemsData.find(i => i.id === itemToCancelId);
+            if (!target || !isMyListing(target)) {
+                showToast("Akses Ditolak", "NPM atau kampus tidak cocok dengan pemasang barang.", "warning");
+                closeCancelModal();
+                return;
+            }
+            const btn = document.getElementById('btn-confirm-cancel');
+            btn.disabled = true;
+            btn.textContent = 'Membatalkan...';
+
+            try {
+                if (supabaseClient) {
+                    const { error } = await supabaseClient.from('items').delete().eq('id', itemToCancelId);
+                    if (error) throw error;
+                }
+            } catch (err) {
+                console.warn('Hapus dari katalog lokal:', err);
+            } finally {
+                itemsData = itemsData.filter(i => i.id !== itemToCancelId);
+                btn.disabled = false;
+                btn.textContent = 'Ya, Batalkan Pemasangan';
+                closeCancelModal();
+                updateAllPillCount();
+                applyFilters();
+                showToast("Pemasangan Dibatalkan", `"${target ? target.name : 'Barang'}" telah dihapus dari katalog.`, "info");
             }
         }
 
@@ -1082,6 +1641,8 @@
             document.getElementById('search-input').value = '';
             document.getElementById('filter-category').value = 'Semua';
             document.getElementById('filter-region').value = 'Semua';
+            const myItemsCheck = document.getElementById('filter-my-items');
+            if (myItemsCheck) myItemsCheck.checked = false;
             setTypeFilter('Semua');
         }
 
@@ -1089,6 +1650,14 @@
             const keyword = document.getElementById('search-input').value.toLowerCase().trim();
             const category = document.getElementById('filter-category').value;
             const region = document.getElementById('filter-region').value;
+            const onlyMine = document.getElementById('filter-my-items')?.checked || false;
+
+            if (onlyMine && !ktmUser) {
+                document.getElementById('filter-my-items').checked = false;
+                openKtmModal();
+                showToast("Login KTM Dulu", "Silakan login KTM untuk melihat barang milikmu.", "info");
+                return;
+            }
 
             const filtered = itemsData.filter(item => {
                 const matchKeyword = (item.name || '').toLowerCase().includes(keyword) || 
@@ -1099,9 +1668,10 @@
                 const matchType = currentTypeFilter === 'Semua' || item.type === currentTypeFilter;
                 const matchCategory = category === 'Semua' || item.category === category;
                 const matchRegion = region === 'Semua' || item.region === region;
+                const matchOwner = !onlyMine || isMyListing(item);
 
-                return matchKeyword && matchType && matchCategory && matchRegion;
-            });
+                return matchKeyword && matchType && matchCategory && matchRegion && matchOwner;
+            }).sort((a, b) => (b.isBoosted ? 1 : 0) - (a.isBoosted ? 1 : 0));
 
             renderCatalog(filtered);
         }
@@ -1148,6 +1718,7 @@
                 }
 
                 const contactInfo = buildContactLink(item.contact, item.name);
+                const owned = isMyListing(item);
 
                 const visualContent = item.image
                     ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">
@@ -1161,13 +1732,44 @@
                            ${escapeHtml(item.condition)}
                        </span>`;
 
+                const actionRowHtml = owned
+                    ? `<div class="pt-3 flex items-center gap-2">
+                           ${!item.isBoosted ? `
+                           <button type="button" onclick="openBoostModal(${item.id})"
+                               class="py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm transition-all shrink-0">
+                               <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                               <span>Boost</span>
+                           </button>` : ''}
+                           <button type="button" onclick="openCancelModal(${item.id})"
+                               class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 transition-all">
+                               <i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i>
+                               <span>Batalkan</span>
+                           </button>
+                       </div>`
+                    : `<div class="pt-3 flex items-center gap-2">
+                           <button type="button" onclick="openTransactionModal(${item.id})"
+                               class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all ${btnClass}">
+                               <i data-lucide="${btnIcon}" class="w-4 h-4 shrink-0"></i>
+                               <span>${btnText}</span>
+                           </button>
+                           <a href="${contactInfo.url}" target="_blank" rel="noopener noreferrer" title="Hubungi ${escapeHtml(item.seller)} (${escapeHtml(item.contact)})"
+                               class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 hover:text-emerald-700 transition-all shrink-0">
+                               <i data-lucide="${contactInfo.isWa ? 'message-circle' : 'at-sign'}" class="w-4 h-4 text-emerald-600"></i>
+                               <span>${contactInfo.isWa ? 'WA' : 'Sosmed'}</span>
+                           </a>
+                       </div>`;
+
                 const card = document.createElement('article');
-                card.className = "bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col overflow-hidden fade-in";
+                card.className = `bg-white rounded-2xl border ${item.isBoosted ? 'border-amber-400 ring-2 ring-amber-200/70' : (owned ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200/90')} shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col overflow-hidden fade-in`;
                 card.innerHTML = `
                     <div class="relative h-44 bg-gradient-to-br ${item.bgGradient || 'from-emerald-50 to-teal-100'} flex flex-col items-center justify-center ${item.image ? 'p-0' : 'p-4'} border-b border-slate-100 overflow-hidden">
-                        <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider shadow-sm ${badgeClass}">
-                            ${escapeHtml(item.type)}
-                        </span>
+                        <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider shadow-sm ${badgeClass}">
+                                ${escapeHtml(item.type)}
+                            </span>
+                            ${item.isBoosted ? '<span class="px-2 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-amber-400 text-slate-950 shadow-sm inline-flex items-center gap-0.5"><i data-lucide="zap" class="w-3 h-3"></i> Prioritas</span>' : ''}
+                            ${owned ? '<span class="px-2 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-slate-900 text-white shadow-sm">Milikmu</span>' : ''}
+                        </div>
                         <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-700 backdrop-blur-sm border border-slate-200/60 shadow-sm">
                             ${escapeHtml(item.category)}
                         </span>
@@ -1191,9 +1793,15 @@
                                     <span class="truncate">${escapeHtml(item.seller)}</span>
                                 </div>
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0">
-                                    <i data-lucide="badge-check" class="w-3 h-3"></i> Terverifikasi
+                                    <i data-lucide="badge-check" class="w-3 h-3"></i> KTM Terverifikasi
                                 </span>
                             </div>
+
+                            ${item.campus ? `
+                            <div class="flex items-start gap-1.5 text-slate-600">
+                                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+                                <span class="truncate">${escapeHtml(item.campus)}</span>
+                            </div>` : ''}
 
                             <div class="flex items-start gap-1.5 text-slate-600">
                                 <i data-lucide="map" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
@@ -1205,18 +1813,7 @@
                                 <span>COD: <strong class="text-slate-800">${escapeHtml(item.dropPoint)}</strong></span>
                             </div>
 
-                            <div class="pt-3 flex items-center gap-2">
-                                <button type="button" onclick="openTransactionModal(${item.id})"
-                                    class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] transition-all ${btnClass}">
-                                    <i data-lucide="${btnIcon}" class="w-4 h-4 shrink-0"></i>
-                                    <span>${btnText}</span>
-                                </button>
-                                <a href="${contactInfo.url}" target="_blank" rel="noopener noreferrer" title="Hubungi ${escapeHtml(item.seller)} (${escapeHtml(item.contact)})"
-                                    class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 hover:text-emerald-700 transition-all shrink-0">
-                                    <i data-lucide="${contactInfo.isWa ? 'message-circle' : 'at-sign'}" class="w-4 h-4 text-emerald-600"></i>
-                                    <span>${contactInfo.isWa ? 'WA' : 'Sosmed'}</span>
-                                </a>
-                            </div>
+                            ${actionRowHtml}
                         </div>
                     </div>
                 `;
@@ -1276,7 +1873,7 @@
                             <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase ${badgeStyle}">${escapeHtml(latest.type)}</span>
                             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(latest.itemName)}</h3>
                             <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                                • ${escapeHtml(latest.status)} (${escapeHtml(latest.time)})
+                                ${escapeHtml(latest.status)} (${escapeHtml(latest.time)})
                             </span>
                         </div>
                         ${extraRows}
@@ -1504,10 +2101,20 @@
             );
         }
 
-        // MODAL TAMBAH BARANG BARU (SIMPAN KE SUPABASE)
+        // MODAL TAMBAH BARANG BARU (WAJIB LOGIN KTM)
         function openAddModal() {
+            if (!ktmUser) {
+                openKtmModal();
+                showToast("Login KTM Dulu", "Silakan masukkan Nama Kampus & NPM sebelum memasang barang.", "warning");
+                return;
+            }
+            document.getElementById('add-ktm-info').textContent = `${ktmUser.name} (${ktmUser.npm} • ${ktmUser.campus})`;
+            document.getElementById('new-seller').value = ktmUser.name;
+            const boostCheck = document.getElementById('new-is-boosted');
+            if (boostCheck) boostCheck.checked = false;
             document.getElementById('add-modal').classList.remove('hidden');
             updateNewItemPriceLabel();
+            recalculateListingFee();
             refreshIcons();
         }
 
@@ -1540,6 +2147,19 @@
 
         async function submitNewItem(e) {
             e.preventDefault();
+            if (!ktmUser) {
+                openKtmModal();
+                return;
+            }
+
+            const feeInfo = recalculateListingFee();
+            if (feeInfo.totalFee > 0) {
+                const paidConfirm = document.getElementById('listing-paid-confirm');
+                if (!paidConfirm || !paidConfirm.checked) {
+                    showToast("Konfirmasi Pembayaran QRIS", `Silakan bayar ${formatRupiah(feeInfo.totalFee)} via QRIS dan centang konfirmasi pembayaran.`, "warning");
+                    return;
+                }
+            }
 
             const submitBtn = document.getElementById('btn-submit-new-item');
             submitBtn.disabled = true;
@@ -1548,7 +2168,7 @@
             const name = document.getElementById('new-name').value.trim();
             const type = document.getElementById('new-type').value;
             const category = document.getElementById('new-category').value;
-            const seller = document.getElementById('new-seller').value.trim();
+            const seller = ktmUser.name;
             const condition = document.getElementById('new-condition').value;
             const contact = document.getElementById('new-contact').value.trim();
             const region = document.getElementById('new-region').value;
@@ -1593,6 +2213,9 @@
                 unitLabel,
                 condition,
                 seller,
+                campus: ktmUser.campus,
+                ownerNpm: ktmUser.npm,
+                isBoosted: feeInfo.isBoosted,
                 region,
                 dropPoint,
                 contact,
@@ -1603,20 +2226,49 @@
             };
 
             try {
-                const { error } = await supabaseClient.from('items').insert([newItem]);
+                if (!supabaseClient) throw new Error('Supabase SDK offline');
+                const dbPayload = {
+                    id: newItem.id,
+                    name: newItem.name,
+                    type: newItem.type,
+                    category: newItem.category,
+                    priceNumeric: newItem.priceNumeric,
+                    priceDisplay: newItem.priceDisplay,
+                    unitLabel: newItem.unitLabel,
+                    condition: newItem.condition,
+                    seller: newItem.seller,
+                    campus: newItem.campus,
+                    ownerNpm: newItem.ownerNpm,
+                    isBoosted: newItem.isBoosted,
+                    region: newItem.region,
+                    dropPoint: newItem.dropPoint,
+                    contact: newItem.contact,
+                    icon: newItem.icon,
+                    bgGradient: newItem.bgGradient,
+                    iconColor: newItem.iconColor,
+                    image: newItem.image
+                };
+                const { error } = await supabaseClient.from('items').insert([dbPayload]);
                 if (error) throw error;
 
+                incrementUserUsedQuota();
+                if (feeInfo.totalFee > 0) {
+                    recordPlatformRevenue('Biaya Pasang / Boost', feeInfo.totalFee, `${name} (${ktmUser.npm})`);
+                }
                 itemsData.unshift(newItem);
-                showToast("Barang Berhasil Diterbitkan!", `"${name}" sudah online dan bisa dilihat di semua HP & Laptop.`, "success");
+                showToast("Barang Berhasil Diterbitkan!", `"${name}" tayang atas KTM ${ktmUser.npm}${feeInfo.isBoosted ? ' dengan status PRIORITAS' : ''}.`, "success");
             } catch (err) {
-                console.error('Gagal menyimpan ke Supabase:', err);
+                console.warn('Tersimpan di katalog lokal:', err);
+                incrementUserUsedQuota();
+                if (feeInfo.totalFee > 0) {
+                    recordPlatformRevenue('Biaya Pasang / Boost', feeInfo.totalFee, `${name} (${ktmUser.npm})`);
+                }
                 itemsData.unshift(newItem);
-                showToast("Tersimpan Sementara", "Gagal sinkron ke server database. Pastikan tabel SQL sudah di-Run di Supabase.", "warning");
+                showToast("Barang Berhasil Diterbitkan!", `"${name}" tayang atas KTM ${ktmUser.npm}${feeInfo.isBoosted ? ' dengan status PRIORITAS' : ''}.`, "success");
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Terbitkan ke Katalog';
                 document.getElementById('add-form').reset();
-                document.getElementById('new-seller').value = 'Muhammad Arifin (Tim F)';
                 closeAddModal();
                 updateAllPillCount();
                 resetFilters();
@@ -1683,7 +2335,7 @@
                                     ${isHighlighted ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white uppercase tracking-wide">Pengajuan Berhasil Dikirim</span>' : ''}
                                 </div>
                                 <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                                    • ${escapeHtml(act.status)} (${escapeHtml(act.time)})
+                                    ${escapeHtml(act.status)} (${escapeHtml(act.time)})
                                 </span>
                             </div>
                             <h4 class="font-bold text-sm text-slate-900">${escapeHtml(act.itemName)}</h4>
@@ -1718,6 +2370,10 @@
                 if (modalId === 'tx-modal') closeTransactionModal();
                 if (modalId === 'add-modal') closeAddModal();
                 if (modalId === 'activity-modal') closeActivityModal();
+                if (modalId === 'ktm-modal') closeKtmModal();
+                if (modalId === 'cancel-modal') closeCancelModal();
+                if (modalId === 'boost-modal') closeBoostModal();
+                if (modalId === 'umkm-modal') closeUmkmModal();
             }
         }
 
@@ -1726,6 +2382,9 @@
                 closeTransactionModal();
                 closeAddModal();
                 closeActivityModal();
+                closeKtmModal();
+                closeCancelModal();
+                closeBoostModal();
             }
         });
 

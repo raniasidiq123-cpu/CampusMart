@@ -84,6 +84,16 @@
                         </div>
                     </button>
 
+                    <!-- Tombol Dompet Saldo KTM (Top-Up & Tarik Saldo Non-COD) -->
+                    <button type="button" id="btn-open-wallet" onclick="openWalletModal()" title="Dompet Saldo KTM: Top-Up & Penarikan Dana Non-COD"
+                        class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50/80 text-emerald-900 hover:bg-emerald-100 transition-all">
+                        <i data-lucide="wallet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                        <div class="text-left leading-tight">
+                            <span class="block text-[10px] font-bold uppercase text-emerald-700">Saldo KTM</span>
+                            <span id="header-wallet-balance" class="block font-extrabold text-xs text-slate-900">Rp0</span>
+                        </div>
+                    </button>
+
                     <!-- Tombol Aktivitas / Transaksi Saya -->
                     <button type="button" id="btn-open-activity" onclick="openActivityModal(false)"
                         class="relative flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
@@ -409,14 +419,14 @@
 
                 <!-- Info Lokasi COD & Kontak Penjual -->
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                    <div class="flex items-start gap-2">
+                    <div id="tx-cod-row" class="flex items-start gap-2">
                         <i data-lucide="map-pin" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i>
                         <div>
                             <span class="block text-[10px] font-bold uppercase text-slate-400">Lokasi COD (Ditentukan Penjual)</span>
                             <strong id="tx-cod-display" class="text-slate-800 text-xs sm:text-sm">Lokasi COD</strong>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 gap-2">
+                    <div id="tx-contact-row" class="flex items-center justify-between pt-2 border-t border-slate-200/80 gap-2">
                         <div class="flex items-center gap-1.5 text-slate-600 min-w-0">
                             <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                             <span id="tx-contact-display" class="truncate font-semibold text-slate-800">0812...</span>
@@ -430,7 +440,7 @@
                 </div>
 
                 <div>
-                    <label for="tx-note" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                    <label for="tx-note" id="tx-note-label" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
                         Jadwal &amp; Catatan untuk Penjual
                     </label>
                     <input type="text" id="tx-note" name="scheduleNote" required placeholder="Contoh: Ketemuan jam 13.00 siang, saya sudah chat WA ya"
@@ -557,11 +567,24 @@
                     <p class="text-[11px] text-slate-500 mt-1">Isi nomor WA (08...) biar pembeli bisa langsung klik tombol chat WhatsApp.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="new-region" class="block text-xs font-bold text-slate-700 uppercase mb-1">Daerah / Kecamatan (Kalsel)</label>
+                <!-- Ketentuan Metode Penyerahan Barang (Ditentukan Penjual) -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label for="new-delivery-mode" class="block text-xs font-extrabold text-slate-800 uppercase tracking-wide">
+                        Ketentuan Penyerahan Barang (Mutlak untuk Pembeli)
+                    </label>
+                    <select id="new-delivery-mode" name="deliveryMode" onchange="toggleDeliveryModeFields()" required
+                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-800">
+                        <option value="COD">Hanya COD (Pembeli wajib ketemuan &amp; bayar di tempat)</option>
+                        <option value="KURIR">Hanya Kirim Kurir (Pembeli wajib kirim via kurir — ongkir otomatis sesuai jarak)</option>
+                    </select>
+                    <p class="text-[11px] text-slate-500">Pembeli tidak bisa mengubah metode ini. Jika pilih Kirim Kurir, ongkir otomatis dihitung dari kecamatanmu ke alamat pembeli.</p>
+                </div>
+
+                <div id="new-location-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="new-region-wrapper">
+                        <label for="new-region" class="block text-xs font-bold text-slate-700 uppercase mb-1">Daerah / Kecamatan Asal (Kalsel)</label>
                         <select id="new-region" name="region" required
-                            class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <optgroup label="Kota Banjarmasin">
                                 <option value="Banjarmasin Utara">Banjarmasin Utara</option>
                                 <option value="Banjarmasin Selatan">Banjarmasin Selatan</option>
@@ -611,9 +634,9 @@
                             </optgroup>
                         </select>
                     </div>
-                    <div>
+                    <div id="new-droppoint-wrapper">
                         <label for="new-droppoint" class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi COD (Pilihanmu)</label>
-                        <input type="text" id="new-droppoint" name="dropPoint" required placeholder="Contoh: Bundaran Kayutangi / Indomaret Jl. Sultan Adam"
+                        <input type="text" id="new-droppoint" name="dropPoint" required placeholder="Contoh: Bundaran Kayutangi"
                             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                 </div>
@@ -637,27 +660,31 @@
                     </label>
 
                     <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
-                        <span id="listing-fee-label" class="text-slate-600 font-medium">Biaya Pasang Reguler (Gratis Kuota KTM):</span>
-                        <strong id="listing-fee-total" class="text-sm font-extrabold text-emerald-700">Rp0 (Gratis)</strong>
+                        <span id="listing-fee-label" class="font-semibold text-slate-600">Biaya Pasang Reguler:</span>
+                        <span id="listing-fee-total" class="text-sm font-extrabold text-emerald-700">Rp0 (Gratis)</span>
                     </div>
 
-                    <!-- Box Pembayaran QRIS Jika Total Biaya > Rp0 -->
-                    <div id="listing-qris-box" class="hidden pt-2 border-t border-slate-200 space-y-2">
-                        <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-                                    <i data-lucide="qr-code" class="w-6 h-6 text-emerald-400"></i>
+                    <div id="listing-qris-box" class="hidden pt-2 border-t border-slate-200 space-y-2.5">
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                            <button type="button" onclick="openQrZoomModal()" title="Klik untuk perbesar QRIS"
+                                class="w-16 h-16 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 overflow-hidden hover:ring-2 hover:ring-emerald-500 transition-all">
+                                <img src="qris.png" alt="QRIS Campus Mart" class="w-full h-full object-contain"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="hidden w-full h-full bg-slate-900 text-emerald-400 rounded-lg items-center justify-center">
+                                    <i data-lucide="qr-code" class="w-7 h-7"></i>
                                 </div>
-                                <div class="text-[11px] leading-tight">
-                                    <strong class="block text-slate-900">QRIS Official CAMPUS MART</strong>
-                                    <span class="text-slate-500">Scan &amp; bayar sesuai total tagihan di atas</span>
-                                </div>
+                            </button>
+                            <div class="text-[11px] leading-snug flex-1">
+                                <strong class="block text-slate-900 text-xs">QRIS Official CAMPUS MART</strong>
+                                <span class="text-slate-500 block">Scan QR di samping &amp; transfer sesuai nominal biaya tayang di atas.</span>
+                                <button type="button" onclick="openQrZoomModal()" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
+                                    <i data-lucide="maximize-2" class="w-3 h-3"></i> Perbesar Gambar QRIS
+                                </button>
                             </div>
-                            <span class="px-2 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">Auto-Verify</span>
                         </div>
-                        <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
                             <input type="checkbox" id="listing-paid-confirm" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                            <span>Saya sudah menyelesaikan pembayaran QRIS di atas</span>
+                            <span>Saya sudah transfer biaya tayang via QRIS / Potong Saldo KTM</span>
                         </label>
                     </div>
                 </div>
@@ -841,12 +868,20 @@
                     <p class="text-xs font-bold text-amber-800 pt-1">Tarif Boost: Rp5.000 (QRIS CampusMart)</p>
                 </div>
                 <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div class="w-11 h-11 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0">
-                        <i data-lucide="qr-code" class="w-6 h-6"></i>
-                    </div>
-                    <div class="text-xs">
+                    <button type="button" onclick="openQrZoomModal()" title="Klik untuk perbesar QRIS"
+                        class="w-16 h-16 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 overflow-hidden hover:ring-2 hover:ring-amber-500 transition-all">
+                        <img src="qris.png" alt="QRIS Campus Mart" class="w-full h-full object-contain"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="hidden w-full h-full bg-slate-900 text-emerald-400 rounded-lg items-center justify-center">
+                            <i data-lucide="qr-code" class="w-7 h-7"></i>
+                        </div>
+                    </button>
+                    <div class="text-xs flex-1">
                         <strong class="block text-slate-900">QRIS Official CAMPUS MART</strong>
-                        <span class="text-slate-500">Transfer Rp5.000 untuk mengaktifkan badge PRIORITAS</span>
+                        <span class="text-slate-500 block">Scan QR &amp; transfer Rp5.000 untuk mengaktifkan badge PRIORITAS.</span>
+                        <button type="button" onclick="openQrZoomModal()" class="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 hover:underline">
+                            <i data-lucide="maximize-2" class="w-3 h-3"></i> Perbesar Gambar QRIS
+                        </button>
                     </div>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -900,6 +935,169 @@
     </div>
 
     <!-- =====================================================================
+12. MODAL DOMPET SALDO KTM: TOP-UP & TARIK SALDO NON-COD (#wallet-modal)
+    ====================================================================== -->
+    <div id="wallet-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="handleBackdropClick(event, 'wallet-modal')">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="wallet" class="w-5 h-5 text-emerald-400"></i>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">Dompet Saldo KTM (Non-COD)</h3>
+                        <p id="wallet-owner-label" class="text-[11px] text-slate-300">Top-Up Saldo &amp; Penarikan Hasil Penjualan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeWalletModal()" aria-label="Tutup dompet saldo" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Kartu Saldo Utama -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Saldo Aktif KTM</span>
+                        <div id="wallet-modal-balance" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Rp0</div>
+                        <p class="text-[11px] text-emerald-100 mt-1">Bisa dipakai bayar Kirim Kurir, Boost, atau ditarik ke E-Wallet/Bank.</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                        <i data-lucide="coins" class="w-6 h-6 text-white"></i>
+                    </div>
+                </div>
+
+                <!-- Tab Switcher: Top-Up vs Tarik Saldo -->
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100">
+                    <button type="button" id="tab-btn-topup" onclick="switchWalletTab('topup')"
+                        class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition-all">
+                        + Top-Up Saldo
+                    </button>
+                    <button type="button" id="tab-btn-withdraw" onclick="switchWalletTab('withdraw')"
+                        class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        Tarik Saldo (Withdraw)
+                    </button>
+                </div>
+
+                <!-- Form Top-Up Saldo -->
+                <form id="wallet-topup-form" onsubmit="submitWalletTopup(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Pilih Nominal Top-Up Cepat</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" onclick="setTopupAmount(10000)" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-800">Rp10rb</button>
+                            <button type="button" onclick="setTopupAmount(25000)" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-800">Rp25rb</button>
+                            <button type="button" onclick="setTopupAmount(50000)" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-800">Rp50rb</button>
+                            <button type="button" onclick="setTopupAmount(100000)" class="py-2 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-800">Rp100rb</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="wallet-topup-amount" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal Top-Up (Rp)</label>
+                        <input type="number" id="wallet-topup-amount" min="5000" step="1000" value="50000" required
+                            class="w-full px-3.5 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label for="wallet-topup-method" class="block text-xs font-bold text-slate-700 uppercase mb-1">Metode Isi Saldo</label>
+                        <select id="wallet-topup-method" onchange="toggleWalletQrisPreview()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="QRIS Instant (Semua E-Wallet & M-Banking)">QRIS Instant (Semua E-Wallet &amp; M-Banking)</option>
+                            <option value="Transfer Virtual Account (BNI / BRI / Mandiri / BSI)">Transfer Virtual Account (BNI / BRI / Mandiri / BSI)</option>
+                        </select>
+                    </div>
+
+                    <!-- Box Scan QRIS Deposit -->
+                    <div id="wallet-qris-preview" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-3.5">
+                        <button type="button" onclick="openQrZoomModal()" title="Klik untuk perbesar QRIS"
+                            class="w-28 h-28 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm hover:ring-2 hover:ring-emerald-500 transition-all">
+                            <img src="qris.png" alt="QRIS Deposit Campus Mart" class="w-full h-full object-contain"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="hidden w-full h-full bg-slate-900 text-emerald-400 rounded-lg flex-col items-center justify-center gap-1">
+                                <i data-lucide="qr-code" class="w-8 h-8"></i>
+                                <span class="text-[9px] font-bold">qris.png</span>
+                            </div>
+                        </button>
+                        <div class="text-xs text-center sm:text-left space-y-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Scan QRIS Deposit</span>
+                            <p class="font-bold text-slate-900">QRIS Resmi CAMPUS MART</p>
+                            <p class="text-[11px] text-slate-500 leading-relaxed">Scan menggunakan DANA, GoPay, OVO, ShopeePay, atau Mobile Banking sesuai nominal top-up, lalu klik konfirmasi di bawah.</p>
+                            <button type="button" onclick="openQrZoomModal()" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline">
+                                <i data-lucide="maximize-2" class="w-3 h-3"></i> Perbesar QRIS untuk Scan
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all">
+                        Konfirmasi Top-Up Saldo Sekarang
+                    </button>
+                </form>
+
+                <!-- Form Tarik Saldo (Withdraw) -->
+                <form id="wallet-withdraw-form" onsubmit="submitWalletWithdraw(event)" class="hidden space-y-3.5">
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                        Tarik saldo hasil penjualan Non-COD (Kirim Kurir) ke E-Wallet atau Rekening Bank mahasiswa. Minimal penarikan <strong>Rp10.000</strong>.
+                    </div>
+                    <div>
+                        <label for="wallet-wd-amount" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal Penarikan (Rp)</label>
+                        <input type="number" id="wallet-wd-amount" min="10000" step="1000" placeholder="Contoh: 50000" required
+                            class="w-full px-3.5 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="wallet-wd-bank" class="block text-xs font-bold text-slate-700 uppercase mb-1">Tujuan Pencairan</label>
+                            <select id="wallet-wd-bank" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="DANA">DANA</option>
+                                <option value="GoPay">GoPay</option>
+                                <option value="ShopeePay">ShopeePay</option>
+                                <option value="Bank Kalsel / BRI / BNI / BSI">Bank Kalsel / BRI / BNI / BSI</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="wallet-wd-account" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nomor HP / Rekening</label>
+                            <input type="text" id="wallet-wd-account" required placeholder="Contoh: 081234567890"
+                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-extrabold text-white bg-slate-900 hover:bg-slate-800 shadow-md transition-all">
+                        Ajukan Penarikan Saldo
+                    </button>
+                </form>
+
+                <!-- Riwayat Mutasi Saldo -->
+                <div class="pt-3 border-t border-slate-200 space-y-2">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Riwayat Mutasi Saldo KTM</h4>
+                    <div id="wallet-history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 text-xs">
+                        <!-- Diisi via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+13. MODAL PERBESAR QRIS DEPOSIT (#qr-zoom-modal)
+    ====================================================================== -->
+    <div id="qr-zoom-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="handleBackdropClick(event, 'qr-zoom-modal')">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden fade-in p-5 text-center space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">QRIS Resmi CAMPUS MART</span>
+                <button type="button" onclick="closeQrZoomModal()" aria-label="Tutup perbesar QR" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center">
+                <img src="qris.png" alt="QRIS Deposit Full" class="w-64 h-64 object-contain"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="hidden w-64 h-64 bg-slate-900 text-emerald-400 rounded-xl flex-col items-center justify-center gap-2 p-4">
+                    <i data-lucide="qr-code" class="w-16 h-16"></i>
+                    <span class="text-xs font-bold text-white">Simpan gambar QRIS dengan nama <code class="text-emerald-400">qris.png</code> di folder yang sama dengan <code class="text-emerald-400">index.html</code></span>
+                </div>
+            </div>
+            <p class="text-[11px] text-slate-500">Arahkan kamera aplikasi E-Wallet atau M-Banking ke kode QR di atas.</p>
+            <button type="button" onclick="closeQrZoomModal()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
          JAVASCRIPT LOGIC & KONEKSI DATABASE SUPABASE
     ====================================================================== -->
     <script>
@@ -921,13 +1119,16 @@
             KTM_USER: 'campus-mart-ktm-user-v2',
             QUOTA_USAGE: 'campus-mart-ktm-quota-v1',
             UMKM_BANNER: 'campus-mart-umkm-banner-v1',
-            REVENUE_LOG: 'campus-mart-revenue-v1'
+            REVENUE_LOG: 'campus-mart-revenue-v1',
+            WALLET_BALANCES: 'campus-mart-wallet-balances-v1',
+            WALLET_HISTORY: 'campus-mart-wallet-history-v1'
         };
 
         const FREE_LISTING_QUOTA = 2;
         const REGULER_LISTING_FEE = 2000;
         const BOOST_LISTING_FEE = 5000;
         const UMKM_BANNER_FEE = 50000;
+        const NON_COD_COMMISSION_RATE = 0.05;
 
         // Data Awal 9 Barang Mahasiswa se-Kalimantan Selatan
         const DEFAULT_ITEMS = [
@@ -944,6 +1145,8 @@
                 campus: "Politeknik Negeri Banjarmasin",
                 ownerNpm: "DEFAULT01",
                 isBoosted: false,
+                deliveryMode: "BOTH",
+                shippingFee: 10000,
                 region: "Banjarmasin Utara",
                 dropPoint: "Bundaran Kayutangi / Depan Alfamart Brigjen Hasan Basri",
                 contact: "081251001122",
@@ -965,6 +1168,8 @@
                 campus: "Universitas Lambung Mangkurat",
                 ownerNpm: "DEFAULT02",
                 isBoosted: false,
+                deliveryMode: "COD",
+                shippingFee: 0,
                 region: "Banjarbaru Utara",
                 dropPoint: "Lapangan Murdjani Banjarbaru",
                 contact: "085248002233",
@@ -986,6 +1191,8 @@
                 campus: "Politeknik Negeri Banjarmasin",
                 ownerNpm: "DEFAULT03",
                 isBoosted: false,
+                deliveryMode: "COD",
+                shippingFee: 0,
                 region: "Banjarmasin Timur",
                 dropPoint: "Duta Mall / Jl. Ahmad Yani Km 2",
                 contact: "@sumiyati.ak",
@@ -1007,6 +1214,8 @@
                 campus: "Politeknik Negeri Banjarmasin",
                 ownerNpm: "DEFAULT04",
                 isBoosted: false,
+                deliveryMode: "KURIR",
+                shippingFee: 15000,
                 region: "Banjarmasin Utara",
                 dropPoint: "Jl. Sultan Adam (Dekat Indomaret)",
                 contact: "082155003344",
@@ -1028,6 +1237,8 @@
                 campus: "Universitas Muhammadiyah Banjarmasin",
                 ownerNpm: "DEFAULT05",
                 isBoosted: false,
+                deliveryMode: "BOTH",
+                shippingFee: 8000,
                 region: "Alalak (Handil Bakti), Batola",
                 dropPoint: "Jembatan Barito / Terminal Handil Bakti",
                 contact: "085751004455",
@@ -1049,6 +1260,8 @@
                 campus: "Politeknik Negeri Banjarmasin",
                 ownerNpm: "DEFAULT06",
                 isBoosted: false,
+                deliveryMode: "COD",
+                shippingFee: 0,
                 region: "Martapura, Kab. Banjar",
                 dropPoint: "Alun-Alun Ratu Zalecha Martapura",
                 contact: "081349005566",
@@ -1070,6 +1283,8 @@
                 campus: "Universitas Lambung Mangkurat",
                 ownerNpm: "DEFAULT07",
                 isBoosted: false,
+                deliveryMode: "KURIR",
+                shippingFee: 10000,
                 region: "Landasan Ulin, Banjarbaru",
                 dropPoint: "Bundaran Liang Anggang / Q Mall Banjarbaru",
                 contact: "082251006677",
@@ -1091,6 +1306,8 @@
                 campus: "Politeknik Negeri Banjarmasin",
                 ownerNpm: "DEFAULT08",
                 isBoosted: false,
+                deliveryMode: "BOTH",
+                shippingFee: 10000,
                 region: "Banjarmasin Tengah",
                 dropPoint: "Siring Menara Pandang Banjarmasin",
                 contact: "081253007788",
@@ -1112,6 +1329,8 @@
                 campus: "UIN Antasari Banjarmasin",
                 ownerNpm: "DEFAULT09",
                 isBoosted: false,
+                deliveryMode: "COD",
+                shippingFee: 0,
                 region: "Kertak Hanyar, Kab. Banjar",
                 dropPoint: "Jl. Ahmad Yani Km 7 (Depan Mie Gacoan)",
                 contact: "@dinasafitri.bjm",
@@ -1394,6 +1613,7 @@
             ktmUser = { name, campus, npm };
             writeStorage(STORAGE_KEYS.KTM_USER, ktmUser);
             renderKtmButton();
+            renderWalletHeader();
             closeKtmModal();
             applyFilters();
             showToast("Login KTM Berhasil!", `Selamat datang ${name} (${npm} • ${campus}).`, "success");
@@ -1405,9 +1625,190 @@
             const myItemsCheck = document.getElementById('filter-my-items');
             if (myItemsCheck) myItemsCheck.checked = false;
             renderKtmButton();
+            renderWalletHeader();
             closeKtmModal();
             applyFilters();
             showToast("Keluar dari KTM", "Sesi KTM telah diakhiri.", "info");
+        }
+
+        // =====================================================================
+        // DOMPET SALDO KTM (TOP-UP & TARIK SALDO NON-COD)
+        // =====================================================================
+        function getKtmKey(userObj = ktmUser) {
+            if (!userObj || !userObj.npm) return null;
+            return `${String(userObj.campus || '').trim().toLowerCase()}::${String(userObj.npm).trim().toUpperCase()}`;
+        }
+
+        function getWalletBalance(userObj = ktmUser) {
+            const key = getKtmKey(userObj);
+            if (!key) return 0;
+            const balances = readStorage(STORAGE_KEYS.WALLET_BALANCES, {});
+            return Number(balances[key] || 0);
+        }
+
+        function updateWalletBalance(delta, description, userObj = ktmUser) {
+            const key = getKtmKey(userObj);
+            if (!key) return 0;
+            const balances = readStorage(STORAGE_KEYS.WALLET_BALANCES, {});
+            const current = Number(balances[key] || 0);
+            const next = Math.max(0, current + delta);
+            balances[key] = next;
+            writeStorage(STORAGE_KEYS.WALLET_BALANCES, balances);
+
+            const historyMap = readStorage(STORAGE_KEYS.WALLET_HISTORY, {});
+            const list = Array.isArray(historyMap[key]) ? historyMap[key] : [];
+            list.unshift({
+                id: Date.now(),
+                delta,
+                description,
+                balanceAfter: next,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            });
+            historyMap[key] = list;
+            writeStorage(STORAGE_KEYS.WALLET_HISTORY, historyMap);
+
+            renderWalletHeader();
+            return next;
+        }
+
+        function renderWalletHeader() {
+            const headerEl = document.getElementById('header-wallet-balance');
+            if (headerEl) {
+                headerEl.textContent = ktmUser ? formatRupiah(getWalletBalance()) : 'Rp0';
+            }
+        }
+
+        function openWalletModal(defaultTab = 'topup') {
+            if (!ktmUser) {
+                openKtmModal();
+                showToast("Login KTM Dulu", "Silakan login KTM untuk mengakses Dompet Saldo & Penarikan Dana.", "warning");
+                return;
+            }
+            document.getElementById('wallet-owner-label').textContent = `${ktmUser.name} (${ktmUser.npm})`;
+            document.getElementById('wallet-modal-balance').textContent = formatRupiah(getWalletBalance());
+            switchWalletTab(defaultTab);
+            renderWalletHistory();
+            document.getElementById('wallet-modal').classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeWalletModal() {
+            document.getElementById('wallet-modal').classList.add('hidden');
+        }
+
+        function switchWalletTab(tab) {
+            const topupBtn = document.getElementById('tab-btn-topup');
+            const wdBtn = document.getElementById('tab-btn-withdraw');
+            const topupForm = document.getElementById('wallet-topup-form');
+            const wdForm = document.getElementById('wallet-withdraw-form');
+
+            if (tab === 'withdraw') {
+                wdBtn.className = "py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition-all";
+                topupBtn.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all";
+                topupForm.classList.add('hidden');
+                wdForm.classList.remove('hidden');
+            } else {
+                topupBtn.className = "py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition-all";
+                wdBtn.className = "py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all";
+                wdForm.classList.add('hidden');
+                topupForm.classList.remove('hidden');
+            }
+        }
+
+        function setTopupAmount(amount) {
+            const input = document.getElementById('wallet-topup-amount');
+            if (input) input.value = amount;
+        }
+
+        function toggleWalletQrisPreview() {
+            const method = document.getElementById('wallet-topup-method')?.value || '';
+            const preview = document.getElementById('wallet-qris-preview');
+            if (!preview) return;
+            if (method.includes('QRIS')) {
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+            }
+        }
+
+        function openQrZoomModal() {
+            const modal = document.getElementById('qr-zoom-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                refreshIcons();
+            }
+        }
+
+        function closeQrZoomModal() {
+            const modal = document.getElementById('qr-zoom-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function submitWalletTopup(e) {
+            e.preventDefault();
+            if (!ktmUser) return;
+            const amount = parseInt(document.getElementById('wallet-topup-amount').value, 10) || 0;
+            const method = document.getElementById('wallet-topup-method').value;
+            if (amount < 5000) {
+                showToast("Minimal Top-Up Rp5.000", "Masukkan nominal top-up minimal Rp5.000.", "warning");
+                return;
+            }
+            const nextBal = updateWalletBalance(amount, `Top-Up Saldo (${method.split(' ')[0]})`);
+            document.getElementById('wallet-modal-balance').textContent = formatRupiah(nextBal);
+            renderWalletHistory();
+            showToast("Top-Up Saldo Berhasil!", `Saldo KTM bertambah ${formatRupiah(amount)}. Total saldo: ${formatRupiah(nextBal)}.`, "success");
+        }
+
+        function submitWalletWithdraw(e) {
+            e.preventDefault();
+            if (!ktmUser) return;
+            const amount = parseInt(document.getElementById('wallet-wd-amount').value, 10) || 0;
+            const bank = document.getElementById('wallet-wd-bank').value;
+            const account = document.getElementById('wallet-wd-account').value.trim();
+            const currentBal = getWalletBalance();
+
+            if (amount < 10000) {
+                showToast("Minimal Penarikan Rp10.000", "Masukkan nominal penarikan minimal Rp10.000.", "warning");
+                return;
+            }
+            if (amount > currentBal) {
+                showToast("Saldo Tidak Mencukupi", `Saldo aktifmu saat ini ${formatRupiah(currentBal)}.`, "warning");
+                return;
+            }
+
+            const nextBal = updateWalletBalance(-amount, `Tarik Saldo ke ${bank} (${account})`);
+            document.getElementById('wallet-modal-balance').textContent = formatRupiah(nextBal);
+            document.getElementById('wallet-withdraw-form').reset();
+            renderWalletHistory();
+            showToast("Penarikan Saldo Diproses!", `${formatRupiah(amount)} sedang ditransfer ke ${bank} (${account}).`, "success");
+        }
+
+        function renderWalletHistory() {
+            const listEl = document.getElementById('wallet-history-list');
+            if (!listEl || !ktmUser) return;
+            const key = getKtmKey();
+            const historyMap = readStorage(STORAGE_KEYS.WALLET_HISTORY, {});
+            const list = Array.isArray(historyMap[key]) ? historyMap[key] : [];
+
+            if (list.length === 0) {
+                listEl.innerHTML = `<p class="text-slate-400 italic py-2">Belum ada riwayat top-up atau penarikan saldo.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = list.map(entry => {
+                const isPlus = entry.delta >= 0;
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-semibold text-slate-800 truncate">${escapeHtml(entry.description)}</p>
+                            <span class="text-[10px] text-slate-400">${escapeHtml(entry.time)} • Sisa: ${formatRupiah(entry.balanceAfter)}</span>
+                        </div>
+                        <span class="font-extrabold shrink-0 ${isPlus ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${isPlus ? '+' : ''}${formatRupiah(entry.delta)}
+                        </span>
+                    </div>
+                `;
+            }).join('');
         }
 
         // =====================================================================
@@ -1719,6 +2120,10 @@
 
                 const contactInfo = buildContactLink(item.contact, item.name);
                 const owned = isMyListing(item);
+                const deliveryMode = item.deliveryMode === 'KURIR' ? 'KURIR' : 'COD';
+                const deliveryBadgeHtml = deliveryMode === 'KURIR'
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold"><i data-lucide="truck" class="w-3 h-3"></i> Hanya Kirim Kurir</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold"><i data-lucide="handshake" class="w-3 h-3"></i> Hanya COD</span>`;
 
                 const visualContent = item.image
                     ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">
@@ -1808,9 +2213,17 @@
                                 <span>Daerah: <strong class="text-slate-700">${escapeHtml(item.region)}</strong></span>
                             </div>
 
+                            ${deliveryMode === 'COD' && item.dropPoint ? `
                             <div class="flex items-start gap-1.5 text-slate-600">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5"></i>
                                 <span>COD: <strong class="text-slate-800">${escapeHtml(item.dropPoint)}</strong></span>
+                            </div>` : ''}
+
+                            <div class="pt-0.5 flex flex-wrap items-center gap-1.5">
+                                ${deliveryBadgeHtml}
+                                ${deliveryMode === 'KURIR'
+                                    ? `<span class="text-[10px] font-semibold text-slate-500">Ongkir otomatis sesuai jarak</span>`
+                                    : ''}
                             </div>
 
                             ${actionRowHtml}
@@ -1876,10 +2289,11 @@
                                 ${escapeHtml(latest.status)} (${escapeHtml(latest.time)})
                             </span>
                         </div>
+                        ${buildNonCodTrackingHtml(latest, true)}
                         ${extraRows}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
                             <div><span class="font-semibold text-slate-800">Penjual:</span> ${escapeHtml(latest.seller)} (${escapeHtml(latest.region)})</div>
-                            <div><span class="font-semibold text-slate-800">Lokasi COD:</span> ${escapeHtml(latest.dropPoint)}</div>
+                            <div><span class="font-semibold text-slate-800">Info Pengiriman / COD:</span> ${escapeHtml(latest.dropPoint)}</div>
                             <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
                                 <span><span class="font-bold text-slate-900">Catatan:</span> ${escapeHtml(latest.note)}</span>
                                 <a href="${contactInfo.url}" target="_blank" rel="noopener noreferrer"
@@ -1897,7 +2311,73 @@
             refreshIcons();
         }
 
-        // MODAL TRANSAKSI
+        // MODAL TRANSAKSI & HITUNG ONGKIR OTOMATIS BERDASARKAN JARAK DAERAH
+        const KALSEL_REGIONS_LIST = [
+            "Banjarmasin Utara", "Banjarmasin Selatan", "Banjarmasin Tengah", "Banjarmasin Timur", "Banjarmasin Barat",
+            "Banjarbaru Utara", "Banjarbaru Selatan", "Landasan Ulin, Banjarbaru", "Liang Anggang, Banjarbaru", "Cempaka, Banjarbaru",
+            "Martapura, Kab. Banjar", "Kertak Hanyar, Kab. Banjar", "Gambut, Kab. Banjar", "Sungai Tabuk, Kab. Banjar", "Karang Intan, Kab. Banjar", "Astambul, Kab. Banjar",
+            "Alalak (Handil Bakti), Batola", "Marabahan, Batola", "Anjir Muara, Batola", "Mandastana, Batola",
+            "Pelaihari, Tanah Laut", "Bati-Bati, Tanah Laut", "Jorong, Tanah Laut", "Takisung, Tanah Laut",
+            "Rantau, Tapin", "Kandangan, HSS", "Barabai, HST", "Amuntai, HSU", "Paringin, Balangan", "Tanjung, Tabalong",
+            "Batulicin, Tanah Bumbu", "Simpang Empat, Tanah Bumbu", "Kotabaru (Pulau Laut Utara)"
+        ];
+
+        function getRegionCluster(regionName) {
+            const r = String(regionName || '').toLowerCase();
+            if (r.includes('banjarmasin')) return 'BJM';
+            if (r.includes('banjarbaru')) return 'BJB';
+            if (r.includes('banjar')) return 'BANJAR';
+            if (r.includes('batola')) return 'BATOLA';
+            if (r.includes('tanah laut')) return 'TALA';
+            if (r.includes('tapin') || r.includes('hss') || r.includes('hst') || r.includes('hsu') || r.includes('balangan') || r.includes('tabalong')) return 'HULU_SUNGAI';
+            return 'PESISIR';
+        }
+
+        function calculateDistanceShipping(originRegion, destRegion) {
+            if (!originRegion || !destRegion) return { fee: 10000, label: 'Dalam Kota' };
+            if (originRegion === destRegion) {
+                return { fee: 8000, label: 'Satu Kecamatan (~1–4 km)' };
+            }
+            const c1 = getRegionCluster(originRegion);
+            const c2 = getRegionCluster(destRegion);
+            if (c1 === c2) {
+                return { fee: 12000, label: 'Satu Kota / Kabupaten (~5–12 km)' };
+            }
+            const metroBanjarbakula = ['BJM', 'BJB', 'BANJAR', 'BATOLA'];
+            if (metroBanjarbakula.includes(c1) && metroBanjarbakula.includes(c2)) {
+                return { fee: 18000, label: 'Lintas Banjarbakula (~15–35 km)' };
+            }
+            if ((c1 === 'TALA' && metroBanjarbakula.includes(c2)) || (c2 === 'TALA' && metroBanjarbakula.includes(c1))) {
+                return { fee: 22000, label: 'Lintas Tanah Laut – Banjarbakula (~45–65 km)' };
+            }
+            return { fee: 28000, label: 'Antar Kabupaten Kalsel (Ekspedisi / Travel)' };
+        }
+
+        function handleBuyerDestinationChange() {
+            if (!selectedItemForTx) return;
+            const isKurir = selectedItemForTx.deliveryMode === 'KURIR';
+            if (!isKurir) return;
+
+            const destSelect = document.getElementById('tx-dest-region');
+            const destRegion = destSelect ? destSelect.value : selectedItemForTx.region;
+            const shippingInfo = calculateDistanceShipping(selectedItemForTx.region, destRegion);
+
+            const distanceTag = document.getElementById('tx-distance-tag');
+            const shippingFeeDisplay = document.getElementById('tx-shipping-fee-display');
+            if (distanceTag) distanceTag.textContent = shippingInfo.label;
+            if (shippingFeeDisplay) shippingFeeDisplay.textContent = formatRupiah(shippingInfo.fee);
+
+            const totalDisplay = document.getElementById('tx-buy-total-display');
+            if (totalDisplay && selectedItemForTx.type === 'Jual Beli') {
+                const grandTotal = (selectedItemForTx.priceNumeric || 0) + shippingInfo.fee;
+                totalDisplay.textContent = `${formatRupiah(grandTotal)} (Barang ${selectedItemForTx.priceDisplay} + Ongkir ${formatRupiah(shippingInfo.fee)})`;
+            }
+
+            if (selectedItemForTx.type === 'Sewa') {
+                recalculateRent(selectedItemForTx.priceNumeric, 20000);
+            }
+        }
+
         function openTransactionModal(itemId) {
             const item = itemsData.find(i => i.id === itemId);
             if (!item) return;
@@ -1912,25 +2392,101 @@
             const priceEl = document.getElementById('tx-item-price');
             const sellerEl = document.getElementById('tx-item-seller');
             const dynamicFields = document.getElementById('tx-dynamic-fields');
+            const codRow = document.getElementById('tx-cod-row');
+            const contactRow = document.getElementById('tx-contact-row');
             const codDisplay = document.getElementById('tx-cod-display');
             const contactDisplay = document.getElementById('tx-contact-display');
             const contactBtn = document.getElementById('tx-contact-btn');
             const submitBtn = document.getElementById('tx-submit-btn');
+            const noteLabel = document.getElementById('tx-note-label');
+            const noteInput = document.getElementById('tx-note');
 
-            if (item.image) {
-                iconBox.innerHTML = `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover">`;
-            } else {
-                iconBox.innerHTML = `<i data-lucide="${escapeHtml(item.icon || 'package')}" class="w-6 h-6"></i>`;
+            const deliveryMode = item.deliveryMode === 'KURIR' ? 'KURIR' : 'COD';
+            if (noteLabel && noteInput) {
+                if (deliveryMode === 'KURIR') {
+                    noteLabel.innerHTML = 'Catatan untuk Penjual / Kurir <span class="text-slate-400 font-normal normal-case">(Opsional)</span>';
+                    noteInput.required = false;
+                    noteInput.placeholder = 'Opsional: Titip di pos satpam / pagar warna hitam...';
+                } else {
+                    noteLabel.textContent = 'Jadwal & Catatan untuk Penjual';
+                    noteInput.required = true;
+                    noteInput.placeholder = 'Contoh: Ketemuan jam 13.00 siang, saya sudah chat WA ya';
+                }
+            }
+            if (codRow && contactRow) {
+                if (deliveryMode === 'KURIR') {
+                    codRow.classList.add('hidden');
+                    contactRow.classList.remove('pt-2', 'border-t', 'border-slate-200/80');
+                } else {
+                    codRow.classList.remove('hidden');
+                    contactRow.classList.add('pt-2', 'border-t', 'border-slate-200/80');
+                }
             }
 
             nameEl.textContent = item.name;
             priceEl.textContent = item.priceDisplay;
-            sellerEl.textContent = `${item.seller} • ${item.region}`;
-            codDisplay.textContent = `${item.dropPoint} (${item.region})`;
+            sellerEl.textContent = `${item.seller}${item.campus ? ' • ' + item.campus : ''} • ${item.region}`;
+            codDisplay.textContent = `${item.dropPoint || item.region} (${item.region})`;
 
             const contactInfo = buildContactLink(item.contact, item.name);
             contactDisplay.textContent = item.contact || 'Tidak dicantumkan';
             contactBtn.href = contactInfo.url;
+
+            const regionOptionsHtml = KALSEL_REGIONS_LIST.map(r =>
+                `<option value="${escapeHtml(r)}" ${r === item.region ? 'selected' : ''}>${escapeHtml(r)}</option>`
+            ).join('');
+            const initialShipping = deliveryMode === 'KURIR'
+                ? calculateDistanceShipping(item.region, item.region)
+                : { fee: 0, label: '' };
+
+            const deliverySelectorHtml = deliveryMode === 'KURIR'
+                ? `<div class="space-y-2.5">
+                       <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-center justify-between gap-2">
+                           <span class="font-bold flex items-center gap-1.5"><i data-lucide="truck" class="w-3.5 h-3.5 text-sky-600"></i> Ketentuan Penjual: Hanya Kirim Kurir</span>
+                           <span class="text-[11px] font-semibold">Tidak bisa COD</span>
+                       </div>
+                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                           <div>
+                               <label for="tx-courier-service" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Pilih Ekspedisi / Kurir</label>
+                               <select id="tx-courier-service"
+                                   class="w-full px-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-semibold">
+                                   <option value="J&T Express|JP">J&amp;T Express (Reguler)</option>
+                                   <option value="JNE Reguler|JNE">JNE Reguler</option>
+                                   <option value="SiCepat REG|SC">SiCepat REG</option>
+                                   <option value="GoSend / GrabExpress Instan|GS">GoSend / GrabExpress Instan</option>
+                               </select>
+                           </div>
+                           <div>
+                               <label for="tx-dest-region" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Kecamatan Tujuan</label>
+                               <select id="tx-dest-region" onchange="handleBuyerDestinationChange()"
+                                   class="w-full px-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 font-medium">
+                                   ${regionOptionsHtml}
+                               </select>
+                           </div>
+                       </div>
+                       <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs">
+                           <div>
+                               <span class="block text-[10px] font-bold uppercase text-slate-500">Estimasi Jarak &amp; Ongkir Otomatis</span>
+                               <span id="tx-distance-tag" class="font-semibold text-slate-700">${escapeHtml(initialShipping.label)}</span>
+                           </div>
+                           <strong id="tx-shipping-fee-display" class="text-sm font-extrabold text-sky-700">${formatRupiah(initialShipping.fee)}</strong>
+                       </div>
+                       <div>
+                           <label for="tx-shipping-address" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Alamat Lengkap / Nama Kos Pembeli</label>
+                           <input type="text" id="tx-shipping-address" required placeholder="Contoh: Kos Putri Melati Jl. Brigjen Hasan Basri No. 12"
+                               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500">
+                       </div>
+                   </div>`
+                : `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+                       <span class="font-bold flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-600"></i> Ketentuan Penjual: Hanya COD</span>
+                       <span class="text-[11px] font-semibold">Tidak tersedia kirim kurir</span>
+                   </div>`;
+
+            const paymentOptionsHtml = deliveryMode === 'KURIR'
+                ? `<option value="Saldo CampusMart (Rekber Non-COD)">Saldo CampusMart — Saldo KTM: ${formatRupiah(getWalletBalance())}</option>
+                   <option value="QRIS / Transfer E-Wallet (Dana/GoPay/ShopeePay)">QRIS / Transfer E-Wallet</option>`
+                : `<option value="COD Tunai di Lokasi Penjual">COD Tunai saat Ketemu (Cek Barang Dulu)</option>
+                   <option value="QRIS / Transfer E-Wallet (Dana/GoPay/ShopeePay)">QRIS / Transfer E-Wallet saat Ketemu</option>`;
 
             if (item.type === 'Jual Beli') {
                 header.className = "px-6 py-4 bg-emerald-600 text-white flex items-center justify-between";
@@ -1941,17 +2497,22 @@
                 submitBtn.className = "px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all";
                 submitBtn.textContent = "Konfirmasi Beli Sekarang";
 
+                const initialGrandTotal = (item.priceNumeric || 0) + initialShipping.fee;
                 dynamicFields.innerHTML = `
+                    ${deliverySelectorHtml}
                     <div>
                         <label for="tx-payment" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Metode Pembayaran</label>
                         <select id="tx-payment" name="paymentMethod" class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="COD Tunai di Lokasi Penjual">COD Tunai saat Ketemu (Cek Barang Dulu)</option>
-                            <option value="QRIS / Transfer E-Wallet (Dana/GoPay/ShopeePay)">QRIS / Transfer E-Wallet saat Ketemu</option>
+                            ${paymentOptionsHtml}
                         </select>
                     </div>
-                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
-                        <span class="font-semibold text-emerald-800">Total Pembayaran (COD):</span>
-                        <span class="text-sm font-extrabold text-emerald-700">${escapeHtml(item.priceDisplay)}</span>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-emerald-800 shrink-0">Total Pembayaran:</span>
+                        <span id="tx-buy-total-display" class="text-xs sm:text-sm font-extrabold text-emerald-700 text-right">
+                            ${deliveryMode === 'KURIR'
+                                ? `${formatRupiah(initialGrandTotal)} (Barang ${escapeHtml(item.priceDisplay)} + Ongkir ${formatRupiah(initialShipping.fee)})`
+                                : `${escapeHtml(item.priceDisplay)} (COD Tunai)`}
+                        </span>
                     </div>
                 `;
             } else if (item.type === 'Sewa') {
@@ -1966,6 +2527,7 @@
                 const deposit = 20000;
                 const unitLabel = item.unitLabel || 'Periode';
                 dynamicFields.innerHTML = `
+                    ${deliverySelectorHtml}
                     <div>
                         <label for="tx-rent-duration" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Durasi Sewa (${escapeHtml(unitLabel)})</label>
                         <select id="tx-rent-duration" name="rentDuration" onchange="recalculateRent(${item.priceNumeric}, ${deposit})"
@@ -1985,9 +2547,13 @@
                             <span>Deposit Keamanan (Dikembalikan saat barang pulang):</span>
                             <span class="font-semibold text-slate-800">${formatRupiah(deposit)}</span>
                         </div>
+                        <div id="rent-shipping-row" class="${deliveryMode === 'KURIR' ? 'flex' : 'hidden'} justify-between text-slate-600">
+                            <span>Ongkos Kirim Kurir:</span>
+                            <span id="rent-shipping-cost" class="font-semibold text-sky-700">${formatRupiah(initialShipping.fee)}</span>
+                        </div>
                         <div class="flex justify-between pt-1.5 border-t border-blue-200 text-blue-900 font-bold text-sm">
                             <span>Total Bayar Awal:</span>
-                            <span id="rent-total-cost">${formatRupiah(item.priceNumeric + deposit)}</span>
+                            <span id="rent-total-cost">${formatRupiah(item.priceNumeric + deposit + initialShipping.fee)}</span>
                         </div>
                     </div>
                 `;
@@ -2001,6 +2567,7 @@
                 submitBtn.textContent = "Kirim Tawaran Barter";
 
                 dynamicFields.innerHTML = `
+                    ${deliverySelectorHtml}
                     <div>
                         <label for="tx-barter-offer" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Barang yang Kamu Tawarkan untuk Barter</label>
                         <input type="text" id="tx-barter-offer" name="barterOffer" required placeholder="Contoh: Buku Perpajakan Lanjutan Edisi 2024 (Mulus)"
@@ -2022,9 +2589,15 @@
 
         function recalculateRent(basePrice, deposit) {
             const duration = parseInt(document.getElementById('tx-rent-duration').value, 10) || 1;
+            const isKurir = selectedItemForTx && selectedItemForTx.deliveryMode === 'KURIR';
+            const destRegion = isKurir ? (document.getElementById('tx-dest-region')?.value || selectedItemForTx.region) : '';
+            const shippingFee = isKurir ? calculateDistanceShipping(selectedItemForTx.region, destRegion).fee : 0;
+
             const rentCost = basePrice * duration;
-            const total = rentCost + deposit;
+            const total = rentCost + deposit + shippingFee;
             document.getElementById('rent-base-cost').textContent = formatRupiah(rentCost);
+            const shipCostEl = document.getElementById('rent-shipping-cost');
+            if (shipCostEl) shipCostEl.textContent = formatRupiah(shippingFee);
             document.getElementById('rent-total-cost').textContent = formatRupiah(total);
         }
 
@@ -2037,7 +2610,16 @@
             e.preventDefault();
             if (!selectedItemForTx) return;
 
-            const note = document.getElementById('tx-note').value.trim();
+            const rawNote = document.getElementById('tx-note').value.trim();
+            const deliveryChoice = selectedItemForTx.deliveryMode === 'KURIR' ? 'KURIR' : 'COD';
+            const note = rawNote || (deliveryChoice === 'KURIR' ? 'Tidak ada catatan tambahan' : '');
+            const courierRaw = deliveryChoice === 'KURIR' ? (document.getElementById('tx-courier-service')?.value || 'J&T Express|JP') : '';
+            const [courierName, courierPrefix] = courierRaw ? courierRaw.split('|') : ['', ''];
+            const destRegion = deliveryChoice === 'KURIR' ? (document.getElementById('tx-dest-region')?.value || selectedItemForTx.region) : '';
+            const shippingAddress = deliveryChoice === 'KURIR' ? (document.getElementById('tx-shipping-address')?.value.trim() || '') : '';
+            const shippingInfo = deliveryChoice === 'KURIR' ? calculateDistanceShipping(selectedItemForTx.region, destRegion) : { fee: 0, label: '' };
+            const shippingFee = shippingInfo.fee;
+            const methodLabel = deliveryChoice === 'KURIR' ? `${courierName} ke ${destRegion}` : 'COD di Lokasi Penjual';
 
             let detailSummary = '';
             let paymentMethod = '';
@@ -2047,31 +2629,59 @@
             let rentTotalCost = null;
             let barterOffer = '';
             let barterCondition = '';
+            let grossAmount = 0;
 
             if (selectedItemForTx.type === 'Jual Beli') {
                 paymentMethod = document.getElementById('tx-payment').value;
-                detailSummary = `${selectedItemForTx.priceDisplay} • ${paymentMethod}`;
+                grossAmount = (selectedItemForTx.priceNumeric || 0) + shippingFee;
+                detailSummary = deliveryChoice === 'KURIR'
+                    ? `${formatRupiah(grossAmount)} (Barang ${selectedItemForTx.priceDisplay} + Ongkir ${formatRupiah(shippingFee)}) • ${methodLabel} • ${paymentMethod}`
+                    : `${selectedItemForTx.priceDisplay} • ${methodLabel} • ${paymentMethod}`;
             } else if (selectedItemForTx.type === 'Sewa') {
                 const dur = parseInt(document.getElementById('tx-rent-duration').value, 10) || 1;
                 const unitLabel = selectedItemForTx.unitLabel || 'Periode';
                 rentDuration = `${dur} ${unitLabel}`;
                 rentBaseCost = formatRupiah(selectedItemForTx.priceNumeric * dur);
                 rentDeposit = formatRupiah(20000);
-                rentTotalCost = formatRupiah(selectedItemForTx.priceNumeric * dur + 20000);
-                detailSummary = `Durasi ${rentDuration} (Biaya Sewa ${rentBaseCost} + Deposit ${rentDeposit}) • Total ${rentTotalCost}`;
+                grossAmount = selectedItemForTx.priceNumeric * dur + 20000 + shippingFee;
+                rentTotalCost = formatRupiah(grossAmount);
+                detailSummary = `Durasi ${rentDuration} (Sewa ${rentBaseCost} + Deposit ${rentDeposit}${shippingFee > 0 ? ' + Ongkir ' + formatRupiah(shippingFee) : ''}) • Total ${rentTotalCost} • ${methodLabel}`;
             } else {
                 barterOffer = document.getElementById('tx-barter-offer').value.trim();
                 barterCondition = document.getElementById('tx-barter-condition').value;
-                detailSummary = `Tawaran Barter: ${barterOffer} (${barterCondition})`;
+                grossAmount = shippingFee;
+                detailSummary = `Tawaran Barter: ${barterOffer} (${barterCondition}) • ${methodLabel}${shippingFee > 0 ? ' • Ongkir ' + formatRupiah(shippingFee) : ''}`;
+            }
+
+            const paidWithWallet = deliveryChoice === 'KURIR' && paymentMethod.includes('Saldo CampusMart');
+            if (paidWithWallet && grossAmount > 0) {
+                if (!ktmUser) {
+                    closeTransactionModal();
+                    openKtmModal();
+                    showToast("Login KTM Dulu", "Login KTM untuk membayar Non-COD menggunakan Saldo CampusMart.", "warning");
+                    return;
+                }
+                const currentBal = getWalletBalance();
+                if (currentBal < grossAmount) {
+                    showToast("Saldo KTM Tidak Cukup", `Total tagihan ${formatRupiah(grossAmount)}, saldo aktifmu ${formatRupiah(currentBal)}. Silakan Top-Up dulu.`, "warning");
+                    return;
+                }
+                updateWalletBalance(-grossAmount, `Bayar Non-COD: ${selectedItemForTx.name}`);
             }
 
             const newActivity = {
                 id: Date.now(),
                 itemName: selectedItemForTx.name,
                 type: selectedItemForTx.type,
+                deliveryChoice: deliveryChoice,
+                paidWithWallet: paidWithWallet,
+                itemPriceNumeric: selectedItemForTx.priceNumeric || 0,
+                shippingFee: shippingFee,
                 seller: selectedItemForTx.seller,
+                sellerCampus: selectedItemForTx.campus || '',
+                sellerNpm: selectedItemForTx.ownerNpm || '',
                 region: selectedItemForTx.region,
-                dropPoint: selectedItemForTx.dropPoint,
+                dropPoint: deliveryChoice === 'KURIR' ? `Kirim ke ${destRegion}: ${shippingAddress}` : selectedItemForTx.dropPoint,
                 contact: selectedItemForTx.contact,
                 detail: detailSummary,
                 paymentMethod: paymentMethod,
@@ -2082,7 +2692,10 @@
                 barterOffer: barterOffer,
                 barterCondition: barterCondition,
                 note: note,
-                status: 'Menunggu Pertemuan COD',
+                trackingStep: deliveryChoice === 'KURIR' ? 1 : 0,
+                courierName: deliveryChoice === 'KURIR' ? courierName : '',
+                trackingResi: deliveryChoice === 'KURIR' ? `${courierPrefix}${String(Date.now()).slice(-9)}` : '',
+                status: deliveryChoice === 'KURIR' ? '1/4 • Dana Rekber Terverifikasi' : 'Menunggu Pertemuan COD',
                 time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
             };
 
@@ -2096,26 +2709,208 @@
 
             showToast(
                 `${newActivity.type} Berhasil Diajukan!`,
-                `Hubungi ${newActivity.seller} (${newActivity.contact}) untuk COD di ${newActivity.dropPoint}.`,
+                deliveryChoice === 'KURIR'
+                    ? `Pesanan akan dikirim via ${courierName} ke ${destRegion} (Resi: ${newActivity.trackingResi}).`
+                    : `Hubungi ${newActivity.seller} (${newActivity.contact}) untuk COD di ${selectedItemForTx.dropPoint}.`,
                 'success'
             );
         }
 
-        // MODAL TAMBAH BARANG BARU (WAJIB LOGIN KTM)
+        // =====================================================================
+        // PELACAKAN PROGRES PESANAN NON-COD (KIRIM KURIR)
+        // =====================================================================
+        const NON_COD_TRACKING_STEPS = [
+            { step: 1, title: 'Rekber Lunas', desc: 'Dana pembeli ditahan aman di Rekber CampusMart' },
+            { step: 2, title: 'Dikemas', desc: 'Penjual menyiapkan paket & menunggu penjemputan kurir' },
+            { step: 3, title: 'Dikirim Kurir', desc: 'Kurir dalam perjalanan menuju alamat pembeli' },
+            { step: 4, title: 'Tiba & Selesai', desc: 'Paket diterima pembeli & dana cair ke Saldo Penjual' }
+        ];
+
+        function buildNonCodTrackingHtml(act, compact = false) {
+            if (!act || act.deliveryChoice !== 'KURIR') return '';
+            const currentStep = Number(act.trackingStep || 1);
+            const activeMeta = NON_COD_TRACKING_STEPS.find(s => s.step === currentStep) || NON_COD_TRACKING_STEPS[0];
+
+            const stepsBarHtml = NON_COD_TRACKING_STEPS.map(s => {
+                const isDone = currentStep >= s.step;
+                const isCurrent = currentStep === s.step;
+                return `
+                    <div class="flex-1 flex flex-col items-center text-center">
+                        <div class="w-6 h-6 rounded-full text-[11px] font-extrabold flex items-center justify-center border transition-all ${
+                            isDone
+                                ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                                : 'bg-white text-slate-400 border-slate-300'
+                        } ${isCurrent ? 'ring-2 ring-sky-200' : ''}">
+                            ${isDone && currentStep > s.step ? '✓' : s.step}
+                        </div>
+                        <span class="mt-1 text-[10px] leading-tight font-bold ${isDone ? 'text-sky-900' : 'text-slate-400'}">
+                            ${escapeHtml(s.title)}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            let actionControlHtml = '';
+            if (currentStep === 1) {
+                actionControlHtml = `
+                    <button type="button" onclick="advanceNonCodTracking(${act.id}, 2)"
+                        class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] inline-flex items-center gap-1 transition-all">
+                        <i data-lucide="package-check" class="w-3.5 h-3.5"></i>
+                        <span>Simulasi: Penjual Kemas Paket</span>
+                    </button>
+                `;
+            } else if (currentStep === 2) {
+                actionControlHtml = `
+                    <button type="button" onclick="advanceNonCodTracking(${act.id}, 3)"
+                        class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] inline-flex items-center gap-1 transition-all">
+                        <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                        <span>Simulasi: Serahkan ke Kurir</span>
+                    </button>
+                `;
+            } else if (currentStep === 3) {
+                actionControlHtml = `
+                    <button type="button" onclick="confirmNonCodReceived(${act.id})"
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-sm transition-all">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>Pesanan Diterima &amp; Cairkan Saldo</span>
+                    </button>
+                `;
+            } else {
+                actionControlHtml = `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[11px]">
+                        <i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Transaksi Selesai • Dana Cair ke Penjual
+                    </span>
+                `;
+            }
+
+            return `
+                <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-sky-900 inline-flex items-center gap-1.5">
+                            <i data-lucide="navigation" class="w-3.5 h-3.5 text-sky-600"></i>
+                            Progres Pengiriman ${escapeHtml(act.courierName || 'Kurir')}
+                        </span>
+                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-sky-200 text-sky-800">
+                            Resi: ${escapeHtml(act.trackingResi || ('CM' + String(act.id).slice(-6)))}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1 pt-0.5">
+                        ${stepsBarHtml}
+                    </div>
+
+                    <div class="pt-2 border-t border-sky-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] text-sky-900">
+                            <strong>Status Terkini:</strong> ${escapeHtml(activeMeta.desc)}
+                        </span>
+                        ${actionControlHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function advanceNonCodTracking(activityId, nextStep) {
+            const idx = myActivities.findIndex(a => a.id === activityId);
+            if (idx === -1) return;
+            const act = myActivities[idx];
+            const meta = NON_COD_TRACKING_STEPS.find(s => s.step === nextStep);
+            if (!meta) return;
+
+            act.trackingStep = nextStep;
+            act.status = `${nextStep}/4 • ${meta.title}`;
+            act.time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            writeStorage(STORAGE_KEYS.ACTIVITIES, myActivities);
+            renderLatestActivityPanel();
+            if (!document.getElementById('activity-modal').classList.contains('hidden')) {
+                openActivityModal(false);
+            }
+            showToast(`Progres Diperbarui (${nextStep}/4)`, meta.desc, "info");
+        }
+
+        function confirmNonCodReceived(activityId) {
+            const idx = myActivities.findIndex(a => a.id === activityId);
+            if (idx === -1) return;
+            const act = myActivities[idx];
+            if (act.status && act.status.includes('Selesai')) return;
+
+            const itemPrice = Number(act.itemPriceNumeric || 0);
+            const shipFee = Number(act.shippingFee || 0);
+            const commission = Math.round(itemPrice * NON_COD_COMMISSION_RATE);
+            const sellerNetPayout = Math.max(0, (itemPrice - commission) + shipFee);
+
+            act.trackingStep = 4;
+            act.status = '4/4 • Selesai & Dana Cair ke Penjual';
+            act.time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            writeStorage(STORAGE_KEYS.ACTIVITIES, myActivities);
+
+            if (commission > 0) {
+                recordPlatformRevenue('Komisi Non-COD 5%', commission, `${act.itemName} (${act.seller})`);
+            }
+
+            if (sellerNetPayout > 0) {
+                const targetSellerUser = (act.sellerNpm && act.sellerCampus)
+                    ? { npm: act.sellerNpm, campus: act.sellerCampus, name: act.seller }
+                    : ktmUser;
+                if (targetSellerUser) {
+                    updateWalletBalance(
+                        sellerNetPayout,
+                        `Pencairan Penjualan Non-COD: ${act.itemName} (Potongan 5%: ${formatRupiah(commission)})`,
+                        targetSellerUser
+                    );
+                }
+            }
+
+            renderLatestActivityPanel();
+            if (!document.getElementById('activity-modal').classList.contains('hidden')) {
+                openActivityModal(false);
+            }
+            showToast(
+                "Pesanan Diterima & Dana Cair!",
+                `Dana bersih ${formatRupiah(sellerNetPayout)} masuk ke Saldo Penjual (komisi platform 5%: ${formatRupiah(commission)}).`,
+                "success"
+            );
+        }
+
+        // =====================================================================
+        // MODAL TAMBAH BARANG BARU (SIMPAN KE SUPABASE + KTM OWNER + BIAYA TAYANG)
+        // =====================================================================
         function openAddModal() {
             if (!ktmUser) {
                 openKtmModal();
-                showToast("Login KTM Dulu", "Silakan masukkan Nama Kampus & NPM sebelum memasang barang.", "warning");
+                showToast("Login KTM Dulu", "Masukkan Nama Kampus & NPM terlebih dahulu sebelum memasang barang.", "warning");
                 return;
             }
-            document.getElementById('add-ktm-info').textContent = `${ktmUser.name} (${ktmUser.npm} • ${ktmUser.campus})`;
+            document.getElementById('add-ktm-info').textContent = `${ktmUser.name} • ${ktmUser.npm} (${ktmUser.campus})`;
             document.getElementById('new-seller').value = ktmUser.name;
-            const boostCheck = document.getElementById('new-is-boosted');
-            if (boostCheck) boostCheck.checked = false;
+            const boostCheckbox = document.getElementById('new-is-boosted');
+            if (boostCheckbox) boostCheckbox.checked = false;
+
             document.getElementById('add-modal').classList.remove('hidden');
             updateNewItemPriceLabel();
+            toggleDeliveryModeFields();
             recalculateListingFee();
             refreshIcons();
+        }
+
+        function toggleDeliveryModeFields() {
+            const mode = document.getElementById('new-delivery-mode')?.value || 'COD';
+            const dropPointWrapper = document.getElementById('new-droppoint-wrapper');
+            const dropPointInput = document.getElementById('new-droppoint');
+            const regionWrapper = document.getElementById('new-region-wrapper');
+
+            if (mode === 'KURIR') {
+                if (dropPointWrapper) dropPointWrapper.classList.add('hidden');
+                if (dropPointInput) {
+                    dropPointInput.required = false;
+                    dropPointInput.value = '';
+                }
+                if (regionWrapper) regionWrapper.classList.add('sm:col-span-2');
+            } else {
+                if (dropPointWrapper) dropPointWrapper.classList.remove('hidden');
+                if (dropPointInput) dropPointInput.required = true;
+                if (regionWrapper) regionWrapper.classList.remove('sm:col-span-2');
+            }
         }
 
         function closeAddModal() {
@@ -2147,6 +2942,7 @@
 
         async function submitNewItem(e) {
             e.preventDefault();
+
             if (!ktmUser) {
                 openKtmModal();
                 return;
@@ -2154,9 +2950,13 @@
 
             const feeInfo = recalculateListingFee();
             if (feeInfo.totalFee > 0) {
-                const paidConfirm = document.getElementById('listing-paid-confirm');
-                if (!paidConfirm || !paidConfirm.checked) {
-                    showToast("Konfirmasi Pembayaran QRIS", `Silakan bayar ${formatRupiah(feeInfo.totalFee)} via QRIS dan centang konfirmasi pembayaran.`, "warning");
+                const paidConfirmed = document.getElementById('listing-paid-confirm')?.checked || false;
+                if (!paidConfirmed) {
+                    showToast(
+                        "Konfirmasi Pembayaran Tayang",
+                        `Centang konfirmasi transfer QRIS sebesar ${formatRupiah(feeInfo.totalFee)} terlebih dahulu.`,
+                        "warning"
+                    );
                     return;
                 }
             }
@@ -2171,8 +2971,11 @@
             const seller = ktmUser.name;
             const condition = document.getElementById('new-condition').value;
             const contact = document.getElementById('new-contact').value.trim();
+            const deliveryMode = document.getElementById('new-delivery-mode').value || 'COD';
             const region = document.getElementById('new-region').value;
-            const dropPoint = document.getElementById('new-droppoint').value.trim();
+            const dropPoint = deliveryMode === 'KURIR'
+                ? ''
+                : document.getElementById('new-droppoint').value.trim();
 
             let priceNumeric = 0;
             let priceDisplay = '';
@@ -2216,6 +3019,8 @@
                 campus: ktmUser.campus,
                 ownerNpm: ktmUser.npm,
                 isBoosted: feeInfo.isBoosted,
+                deliveryMode,
+                shippingFee: 0,
                 region,
                 dropPoint,
                 contact,
@@ -2227,44 +3032,21 @@
 
             try {
                 if (!supabaseClient) throw new Error('Supabase SDK offline');
-                const dbPayload = {
-                    id: newItem.id,
-                    name: newItem.name,
-                    type: newItem.type,
-                    category: newItem.category,
-                    priceNumeric: newItem.priceNumeric,
-                    priceDisplay: newItem.priceDisplay,
-                    unitLabel: newItem.unitLabel,
-                    condition: newItem.condition,
-                    seller: newItem.seller,
-                    campus: newItem.campus,
-                    ownerNpm: newItem.ownerNpm,
-                    isBoosted: newItem.isBoosted,
-                    region: newItem.region,
-                    dropPoint: newItem.dropPoint,
-                    contact: newItem.contact,
-                    icon: newItem.icon,
-                    bgGradient: newItem.bgGradient,
-                    iconColor: newItem.iconColor,
-                    image: newItem.image
-                };
-                const { error } = await supabaseClient.from('items').insert([dbPayload]);
+                const { error } = await supabaseClient.from('items').insert([newItem]);
                 if (error) throw error;
 
-                incrementUserUsedQuota();
-                if (feeInfo.totalFee > 0) {
-                    recordPlatformRevenue('Biaya Pasang / Boost', feeInfo.totalFee, `${name} (${ktmUser.npm})`);
-                }
                 itemsData.unshift(newItem);
-                showToast("Barang Berhasil Diterbitkan!", `"${name}" tayang atas KTM ${ktmUser.npm}${feeInfo.isBoosted ? ' dengan status PRIORITAS' : ''}.`, "success");
+                incrementUserUsedQuota();
+                if (feeInfo.baseFee > 0) recordPlatformRevenue('Pasang Iklan Reguler', feeInfo.baseFee, `${name} (${ktmUser.npm})`);
+                if (feeInfo.boostFee > 0) recordPlatformRevenue('Boost Listing', feeInfo.boostFee, `${name} (${ktmUser.npm})`);
+                showToast("Barang Berhasil Diterbitkan!", `"${name}" sudah online (${ktmUser.npm}). Klik tombol Batalkan kapan saja jika ingin menghapus.`, "success");
             } catch (err) {
                 console.warn('Tersimpan di katalog lokal:', err);
-                incrementUserUsedQuota();
-                if (feeInfo.totalFee > 0) {
-                    recordPlatformRevenue('Biaya Pasang / Boost', feeInfo.totalFee, `${name} (${ktmUser.npm})`);
-                }
                 itemsData.unshift(newItem);
-                showToast("Barang Berhasil Diterbitkan!", `"${name}" tayang atas KTM ${ktmUser.npm}${feeInfo.isBoosted ? ' dengan status PRIORITAS' : ''}.`, "success");
+                incrementUserUsedQuota();
+                if (feeInfo.baseFee > 0) recordPlatformRevenue('Pasang Iklan Reguler', feeInfo.baseFee, `${name} (${ktmUser.npm})`);
+                if (feeInfo.boostFee > 0) recordPlatformRevenue('Boost Listing', feeInfo.boostFee, `${name} (${ktmUser.npm})`);
+                showToast("Barang Berhasil Diterbitkan!", `"${name}" tayang di katalog (${ktmUser.npm}).`, "success");
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Terbitkan ke Katalog';
@@ -2275,7 +3057,9 @@
             }
         }
 
+        // =====================================================================
         // MODAL AKTIVITAS SAYA
+        // =====================================================================
         function openActivityModal(isJustSubmitted = false) {
             const modal = document.getElementById('activity-modal');
             const list = document.getElementById('activity-list');
@@ -2339,10 +3123,11 @@
                                 </span>
                             </div>
                             <h4 class="font-bold text-sm text-slate-900">${escapeHtml(act.itemName)}</h4>
+                            ${buildNonCodTrackingHtml(act, false)}
                             ${extraDetailBlock}
                             <div class="text-xs text-slate-600 pt-1.5 border-t border-slate-200/80 space-y-1">
                                 <div>Penjual: <strong class="text-slate-800">${escapeHtml(act.seller)}</strong> (${escapeHtml(act.region)})</div>
-                                <div>Lokasi COD: <strong class="text-slate-800">${escapeHtml(act.dropPoint)}</strong></div>
+                                <div>Info Pengiriman / COD: <strong class="text-slate-800">${escapeHtml(act.dropPoint)}</strong></div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 mt-1">
                                     <span><span class="font-bold text-slate-900">Catatan:</span> ${escapeHtml(act.note)}</span>
                                     <a href="${contactInfo.url}" target="_blank" rel="noopener noreferrer"
@@ -2374,6 +3159,8 @@
                 if (modalId === 'cancel-modal') closeCancelModal();
                 if (modalId === 'boost-modal') closeBoostModal();
                 if (modalId === 'umkm-modal') closeUmkmModal();
+                if (modalId === 'wallet-modal') closeWalletModal();
+                if (modalId === 'qr-zoom-modal') closeQrZoomModal();
             }
         }
 
@@ -2385,12 +3172,16 @@
                 closeKtmModal();
                 closeCancelModal();
                 closeBoostModal();
+                closeUmkmModal();
+                closeWalletModal();
+                closeQrZoomModal();
             }
         });
 
         window.onload = function () {
             loadLocalUserState();
             renderKtmButton();
+            renderWalletHeader();
             renderLatestActivityPanel();
             fetchItemsFromSupabase();
             refreshIcons();
